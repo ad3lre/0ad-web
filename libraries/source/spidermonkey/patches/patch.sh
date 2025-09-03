@@ -11,21 +11,12 @@ PATCHES="../patches"
 # https://bugzilla.mozilla.org/show_bug.cgi?id=1588340
 patch -p1 <"${PATCHES}"/FixRustLinkage.diff
 
-# Fix rustc target detection error on Linux for newer Rust versions (>= 1.98).
-# https://bugzilla.mozilla.org/show_bug.cgi?id=2053518
-# https://bugzilla.mozilla.org/show_bug.cgi?id=2068205
-patch -p1 <"${PATCHES}"/FixRustTargetDetection.diff
-
 # Differentiate debug/release library names.
 patch -p1 <"${PATCHES}"/FixLibNames.diff
 
 # Add needed debug define in pkg-config file.
 # https://bugzilla.mozilla.org/show_bug.cgi?id=1935346
 patch -p1 <"${PATCHES}"/FixPkgConfigDebug.diff
-
-# Fix a regression in GC tracing, which creates segfaults during GCs
-# https://bugzilla.mozilla.org/show_bug.cgi?id=1982134
-patch -p1 <"${PATCHES}"/FixExtraGCTracing.diff
 
 # There is an issue on 32-bit linux builds sometimes.
 # NB: the patch here is Comment 21 modified by Comment 25
@@ -46,12 +37,18 @@ if [ "${OS}" = "Darwin" ]; then
 	patch -p1 <"${PATCHES}"/FixMacOSBuild.diff
 fi
 
-# Supress warning on newer GCC compilers.
-# https://bugzilla.mozilla.org/show_bug.cgi?id=1953622
-patch -p1 <"${PATCHES}"/SuppressDanglingPointerWarning.patch
-
 # Fix building with python 3.14
 patch -p1 <"${PATCHES}"/FixPython3_14.diff
+
+# Fix conflicts between vendored fmtlib in SM and our own use of fmtlib.
+# The patch stashes the vendored libfmt in the mozilla:: namespace, moves its headers to the
+# mozfmt/ include directory so that our compiler doesn't mix up the vendored fmtlib headers
+# and the actual ones, and tells check_spidermonkey_style.py about the moved headers, which
+# otherwise fails the build.
+# This is not upstreamable and can be dropped when we use std::format (can be done in R30 when
+# we move to ESR153 which requires C++20 anyway).
+# https://bugzilla.mozilla.org/show_bug.cgi?id=1987410
+patch -p1 <"${PATCHES}"/StashVendoredLibfmt.patch
 
 # Cherry-pick an upstream commit to allow passing custom flags to ar
 patch -p1 <"${PATCHES}"/UpstreamCustomARFlags.patch

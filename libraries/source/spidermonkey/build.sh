@@ -6,11 +6,11 @@ set -e
 cd "$(dirname "$0")"
 
 # This should match the version in config/milestone.txt
-PV=128.13.0
+PV=140.17.0
 FOLDER="mozjs-${PV}"
 # If same-version changes are needed, increment this.
-LIB_VERSION="${PV}+wfg5"
-LIB_NAME="mozjs128"
+LIB_VERSION="${PV}+wfg0"
+LIB_NAME="mozjs-140"
 
 build_archive()
 {
@@ -111,7 +111,7 @@ rm -Rf "${FOLDER}"
 	if [ -n "$PROFILE" ]; then
 		CONF_OPTS="$CONF_OPTS
 			--enable-profiling
-			--enable-perf
+			--enable-jitdump
 			--enable-jitspew
 			--with-jitreport-granularity=3"
 
@@ -119,6 +119,10 @@ rm -Rf "${FOLDER}"
 			CONF_OPTS="$CONF_OPTS
 				--enable-instruments"
 		fi
+	else
+		# jitdump is on by default in nightly milestones (https://bugzilla.mozilla.org/show_bug.cgi?id=1918139)
+		CONF_OPTS="$CONF_OPTS
+			--disable-jitdump"
 	fi
 
 	if [ "${OS}" = "Windows_NT" ]; then
