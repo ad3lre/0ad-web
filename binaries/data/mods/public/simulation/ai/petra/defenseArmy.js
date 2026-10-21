@@ -117,7 +117,7 @@ export class DefenseArmy
 	 * returns true if the entity was removed and false otherwise.
 	 * TODO: when there is a technology update, we should probably recompute the strengths, or weird stuffs will happen.
 	 */
-	removeFoe(gameState, enemyId, enemyEntity)
+	removeFoe(gameState, enemyId, enemyEntity, skipStrength)
 	{
 		const idx = this.foeEntities.indexOf(enemyId);
 		if (idx === -1)
@@ -134,7 +134,8 @@ export class DefenseArmy
 		const ent = enemyEntity ? enemyEntity : gameState.getEntityById(enemyId);
 		if (ent)    // TODO recompute strength when no entities (could happen if capture+destroy)
 		{
-			this.evaluateStrength(ent, false, true);
+			if (!skipStrength)
+				this.evaluateStrength(ent, false, true);
 			ent.setMetadata(PlayerID, "PartOfArmy", undefined);
 		}
 
@@ -170,7 +171,7 @@ export class DefenseArmy
 		return true;
 	}
 
-	removeOwn(gameState, id, Entity)
+	removeOwn(gameState, id, Entity, skipStrength)
 	{
 		const idx = this.ownEntities.indexOf(id);
 		if (idx === -1)
@@ -190,7 +191,8 @@ export class DefenseArmy
 		if (!ent)
 			return true;
 
-		this.evaluateStrength(ent, true, true);
+		if (!skipStrength)
+			this.evaluateStrength(ent, true, true);
 		ent.setMetadata(PlayerID, "PartOfArmy", undefined);
 		if (ent.getMetadata(PlayerID, "plan") === -2)
 			ent.setMetadata(PlayerID, "plan", -1);
@@ -238,8 +240,9 @@ export class DefenseArmy
 	 */
 	clear(gameState)
 	{
+		// The strengths are recalculated at the end, no need to update them for each entity.
 		while (this.foeEntities.length > 0)
-			this.removeFoe(gameState, this.foeEntities[0]);
+			this.removeFoe(gameState, this.foeEntities[0], undefined, true);
 
 		// Go back to our or allied territory if needed
 		const posOwn = [0, 0];
@@ -310,8 +313,8 @@ export class DefenseArmy
 		while (this.ownEntities.length > 0)
 		{
 			const entId = this.ownEntities[0];
-			this.removeOwn(gameState, entId);
 			const ent = gameState.getEntityById(entId);
+			this.removeOwn(gameState, entId, ent, true);
 			if (ent)
 			{
 				if (!ent.position() || ent.getMetadata(PlayerID, "transport") !== undefined ||
