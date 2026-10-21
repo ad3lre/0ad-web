@@ -124,7 +124,7 @@ void CLOSTexture::MakeDirty()
 
 Renderer::Backend::ITexture* CLOSTexture::GetTextureSmooth()
 {
-	if (CRenderer::IsInitialised() && !g_RenderingOptions.GetSmoothLOS())
+	if (!g_RenderingOptions.GetSmoothLOS())
 		return GetTexture();
 	else
 		return m_SmoothTextures[m_WhichTexture].get();
@@ -142,7 +142,7 @@ void CLOSTexture::InterpolateLOS(Renderer::Backend::IDeviceCommandContext* devic
 		m_Dirty = false;
 	}
 
-	if (CRenderer::IsInitialised() && !g_RenderingOptions.GetSmoothLOS())
+	if (!g_RenderingOptions.GetSmoothLOS())
 		return;
 
 	GPU_SCOPED_LABEL(deviceCommandContext, "Render LOS texture");
@@ -265,38 +265,35 @@ void CLOSTexture::ConstructTexture(Renderer::Backend::IDeviceCommandContext* dev
 	std::unique_ptr<std::uint8_t[]> texData = std::make_unique<std::uint8_t[]>(textureDataSize);
 	memset(texData.get(), 0x00, textureDataSize);
 
-	if (CRenderer::IsInitialised())
+	const uint32_t usage =
+		Renderer::Backend::ITexture::Usage::TRANSFER_DST |
+		Renderer::Backend::ITexture::Usage::SAMPLED |
+		Renderer::Backend::ITexture::Usage::COLOR_ATTACHMENT;
+	m_SmoothTextures[0] = backendDevice->CreateTexture2D("LOSSmoothTexture0",
+		usage, m_TextureFormat, textureSize, textureSize, defaultSamplerDesc);
+	m_SmoothTextures[1] = backendDevice->CreateTexture2D("LOSSmoothTexture1",
+		usage, m_TextureFormat, textureSize, textureSize, defaultSamplerDesc);
+
+	Renderer::Backend::SColorAttachment colorAttachment{};
+	colorAttachment.texture = m_SmoothTextures[0].get();
+	colorAttachment.loadOp = Renderer::Backend::AttachmentLoadOp::DONT_CARE;
+	colorAttachment.storeOp = Renderer::Backend::AttachmentStoreOp::STORE;
+	colorAttachment.clearColor = CColor{0.0f, 0.0f, 0.0f, 0.0f};
+	m_SmoothFramebuffers[0] = backendDevice->CreateFramebuffer(
+		"LOSSmoothFramebuffer0", &colorAttachment, nullptr);
+	colorAttachment.texture = m_SmoothTextures[1].get();
+	m_SmoothFramebuffers[1] = backendDevice->CreateFramebuffer(
+		"LOSSmoothFramebuffer1", &colorAttachment, nullptr);
+	if (!m_SmoothFramebuffers[0] || !m_SmoothFramebuffers[1])
 	{
-		const uint32_t usage =
-			Renderer::Backend::ITexture::Usage::TRANSFER_DST |
-			Renderer::Backend::ITexture::Usage::SAMPLED |
-			Renderer::Backend::ITexture::Usage::COLOR_ATTACHMENT;
-		m_SmoothTextures[0] = backendDevice->CreateTexture2D("LOSSmoothTexture0",
-			usage, m_TextureFormat, textureSize, textureSize, defaultSamplerDesc);
-		m_SmoothTextures[1] = backendDevice->CreateTexture2D("LOSSmoothTexture1",
-			usage, m_TextureFormat, textureSize, textureSize, defaultSamplerDesc);
-
-		Renderer::Backend::SColorAttachment colorAttachment{};
-		colorAttachment.texture = m_SmoothTextures[0].get();
-		colorAttachment.loadOp = Renderer::Backend::AttachmentLoadOp::DONT_CARE;
-		colorAttachment.storeOp = Renderer::Backend::AttachmentStoreOp::STORE;
-		colorAttachment.clearColor = CColor{0.0f, 0.0f, 0.0f, 0.0f};
-		m_SmoothFramebuffers[0] = backendDevice->CreateFramebuffer(
-			"LOSSmoothFramebuffer0", &colorAttachment, nullptr);
-		colorAttachment.texture = m_SmoothTextures[1].get();
-		m_SmoothFramebuffers[1] = backendDevice->CreateFramebuffer(
-			"LOSSmoothFramebuffer1", &colorAttachment, nullptr);
-		if (!m_SmoothFramebuffers[0] || !m_SmoothFramebuffers[1])
-		{
-			LOGERROR("Failed to create LOS framebuffers");
-			g_RenderingOptions.SetSmoothLOS(false);
-		}
-
-		deviceCommandContext->UploadTexture(
-			m_SmoothTextures[0].get(), m_TextureFormat, texData.get(), textureDataSize);
-		deviceCommandContext->UploadTexture(
-			m_SmoothTextures[1].get(), m_TextureFormat, texData.get(), textureDataSize);
+		LOGERROR("Failed to create LOS framebuffers");
+		g_RenderingOptions.SetSmoothLOS(false);
 	}
+
+	deviceCommandContext->UploadTexture(
+		m_SmoothTextures[0].get(), m_TextureFormat, texData.get(), textureDataSize);
+	deviceCommandContext->UploadTexture(
+		m_SmoothTextures[1].get(), m_TextureFormat, texData.get(), textureDataSize);
 
 	deviceCommandContext->UploadTexture(
 		m_Texture.get(), m_TextureFormat, texData.get(), textureDataSize);
