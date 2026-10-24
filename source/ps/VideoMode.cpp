@@ -292,7 +292,7 @@ Input::Reaction CVideoMode::InputHandler::operator()(const SDL_Event& ev)
 			return Input::Reaction::HANDLED;
 		}
 	}
-	if (ev.type == SDL_WINDOWEVENT && !videoMode.IsInFullscreen())
+	if (ev.type == SDL_WINDOWEVENT)
 	{
 		switch (ev.window.event)
 		{
@@ -301,8 +301,11 @@ Input::Reaction CVideoMode::InputHandler::operator()(const SDL_Event& ev)
 			videoMode.m_ResizedH = ev.window.data2;
 			break;
 		case SDL_WINDOWEVENT_MOVED:
-			videoMode.m_WindowedX = ev.window.data1;
-			videoMode.m_WindowedY = ev.window.data2;
+			if (!videoMode.IsInFullscreen())
+			{
+				videoMode.m_WindowedX = ev.window.data1;
+				videoMode.m_WindowedY = ev.window.data2;
+			}
 			break;
 		}
 	}
@@ -769,18 +772,21 @@ bool CVideoMode::OnceAFrameWork()
 	ENSURE(m_IsInitialised);
 
 	// Ignore if the size hasn't changed
-	if ((m_ResizedH == 0 && m_ResizedW == 0) || (m_ResizedW == m_WindowedW && m_ResizedH == m_WindowedH))
+	if ((m_ResizedH == 0 && m_ResizedW == 0) || (m_ResizedW == m_CurrentW && m_ResizedH == m_CurrentH))
 		return true;
 
-	int bpp = GetBestBPP();
+	const int w{m_ResizedW};
+	const int h{m_ResizedH};
+	m_ResizedW = m_ResizedH = 0;
 
-	if (!SetVideoMode(m_ResizedW, m_ResizedH, bpp, false))
-		return false;
+	// The size was changed externally (by the user or the compositor).
+	if (!IsInFullscreen())
+	{
+		m_WindowedW = w;
+		m_WindowedH = h;
+	}
 
-	m_WindowedW = m_ResizedW;
-	m_WindowedH = m_ResizedH;
-
-	UpdateRenderer(m_ResizedW, m_ResizedH);
+	UpdateRenderer(w, h);
 
 	return true;
 }

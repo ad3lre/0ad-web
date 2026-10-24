@@ -174,7 +174,10 @@ private:
 	int m_WindowedX;
 	int m_WindowedY;
 
-	// The last mode selected
+	// The last video mode selected. This is the size the renderer is currently
+	// configured for, not a query of the live window. On Wayland size changes
+	// are asynchronous, so it can lag the actual window size until the pending
+	// resize event is applied by OnceAFrameWork.
 	int m_CurrentW;
 	int m_CurrentH;
 	int m_CurrentBPP;
