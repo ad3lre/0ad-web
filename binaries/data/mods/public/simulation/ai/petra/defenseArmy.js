@@ -240,6 +240,10 @@ export class DefenseArmy
 	 */
 	clear(gameState)
 	{
+		// Start from empty assignments, so that removeFoe and removeOwn don't scan the old ones.
+		this.assignedAgainst = {};
+		this.assignedTo = {};
+
 		// The strengths are recalculated at the end, no need to update them for each entity.
 		while (this.foeEntities.length > 0)
 			this.removeFoe(gameState, this.foeEntities[0], undefined, true);
@@ -330,9 +334,6 @@ export class DefenseArmy
 					ent.stopMoving();
 			}
 		}
-
-		this.assignedAgainst = {};
-		this.assignedTo = {};
 
 		this.recalculateStrengths(gameState);
 		this.recalculatePosition(gameState);
