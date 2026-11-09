@@ -423,9 +423,13 @@ namespace Ogre
 
             if (args.size() > cur->Args.size())
             {
-                char tmp [60];
+                char tmp [128];
+                // The name isn't NUL-terminated, so limit it to what fits:
+                int nameLen = int (cur->Name.Length);
+                if (nameLen > 40)
+                    nameLen = 40;
                 snprintf (tmp, sizeof (tmp), "Macro `%.*s' passed %zu arguments, but takes just %zu",
-                          int (cur->Name.Length), cur->Name.String,
+                          nameLen, cur->Name.String,
                           args.size(), cur->Args.size());
                 ErrorHandler (old_line, tmp, nullptr);
                 return Token (Token::TK_ERROR);
