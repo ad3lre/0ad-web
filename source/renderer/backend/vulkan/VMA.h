@@ -1,4 +1,4 @@
-/* Copyright (C) 2025 Wildfire Games.
+/* Copyright (C) 2026 Wildfire Games.
  * This file is part of 0 A.D.
  *
  * 0 A.D. is free software: you can redistribute it and/or modify
@@ -65,8 +65,12 @@
 
 // GCC before 13 doesn't account some diagnostics:
 //   https://gcc.gnu.org/bugzilla/show_bug.cgi?id=53431
+// VMA tests the MSVC-specific _MSVC_LANG in an #if, so define it for GCC to
+// avoid -Wundef. Needs to be undefined again below, as >=fmt-11 would take the
+// pre-C++14 code path and fail to build with <gcc-15.
 #if GCC_VERSION && !defined(_MSVC_LANG)
 #define _MSVC_LANG 0
+#define RENDERER_BACKEND_VULKAN_VMA_MSVC_LANG
 #endif
 
 // VMA always uses extension variants and glad doesn't provide extension
@@ -111,6 +115,11 @@
 #define VK_EXT_memory_priority 0
 
 #include "third_party/vma/vk_mem_alloc.h"
+
+#ifdef RENDERER_BACKEND_VULKAN_VMA_MSVC_LANG
+#undef _MSVC_LANG
+#undef RENDERER_BACKEND_VULKAN_VMA_MSVC_LANG
+#endif
 
 #if GCC_VERSION
 #pragma GCC diagnostic pop
