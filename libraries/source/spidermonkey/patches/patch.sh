@@ -52,3 +52,7 @@ patch -p1 <"${PATCHES}"/StashVendoredLibfmt.patch
 
 # Cherry-pick an upstream commit to allow passing custom flags to ar
 patch -p1 <"${PATCHES}"/UpstreamCustomARFlags.patch
+
+# Regression fix for bug 1644600, not fixed in upstream as of Nov 2026.
+# https://bugzilla.mozilla.org/show_bug.cgi?id=1644600
+patch -p1 <"${PATCHES}"/ExportSharedArrayRawBufferRefs.patch

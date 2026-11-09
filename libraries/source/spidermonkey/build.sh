@@ -9,7 +9,7 @@ cd "$(dirname "$0")"
 PV=140.17.0
 FOLDER="mozjs-${PV}"
 # If same-version changes are needed, increment this.
-LIB_VERSION="${PV}+wfg0"
+LIB_VERSION="${PV}+wfg1"
 LIB_NAME="mozjs-140"
 
 build_archive()
