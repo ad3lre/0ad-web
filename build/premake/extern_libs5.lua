@@ -625,12 +625,23 @@ extern_lib_defs = {
 	},
 	spidermonkey = {
 		compile_settings = function()
-			-- This define is not supposed to be needed anymore, but it leaks into the
-			-- SpiderMonkey headers, and is necessary to build with ESR140 at the time
+			-- These defines are not supposed to be needed anymore, but they leak into the
+			-- SpiderMonkey headers, and are necessary to build with ESR140 at the time
 			-- of writing (https://bugzilla.mozilla.org/show_bug.cgi?id=1987876).
-			filter "system:windows"
+			-- They must match the ones SpiderMonkey itself is built with, see
+			-- build/moz.configure/init.configure, otherwise the shared headers take
+			-- different branches (UniquePtrExtensions.h errors out without XP_UNIX,
+			-- HeapAPI.h gets the wrong page size on Apple Silicon...).
+			if os.istarget("windows") then
 				defines { "XP_WIN" }
-			filter { }
+			else
+				defines { "XP_UNIX" }
+				if os.istarget("linux") then
+					defines { "XP_LINUX" }
+				elseif os.istarget("macosx") then
+					defines { "XP_DARWIN", "XP_MACOSX" }
+				end
+			end
 
 			filter "Debug"
 				defines { "MOZ_DIAGNOSTIC_ASSERT_ENABLED" }
