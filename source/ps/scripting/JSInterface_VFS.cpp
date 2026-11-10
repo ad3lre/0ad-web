@@ -33,6 +33,7 @@
 #include "ps/CStr.h"
 #include "ps/Errors.h"
 #include "ps/Filesystem.h"
+#include "ps/algorithm.h"
 #include "scriptinterface/FunctionWrapper.h"
 #include "scriptinterface/JSON.h"
 #include "scriptinterface/Object.h"
@@ -202,7 +203,7 @@ JS::Value ReadFile(const Script::Request& rq, const std::wstring& filename)
 	CStr contents = file.DecodeUTF8(); // assume it's UTF-8
 
 	// Fix CRLF line endings. (This function will only ever be used on text files.)
-	contents.Replace("\r\n", "\n");
+	PS::ReplaceSubrange(contents, "\r\n", "\n");
 
 	// Decode as UTF-8
 	JS::RootedValue ret(rq.cx);
@@ -224,7 +225,7 @@ JS::Value ReadFileLines(const Script::Request& rq, const std::wstring& filename)
 	CStr contents = file.DecodeUTF8(); // assume it's UTF-8
 
 	// Fix CRLF line endings. (This function will only ever be used on text files.)
-	contents.Replace("\r\n", "\n");
+	PS::ReplaceSubrange(contents, "\r\n", "\n");
 
 	// split into array of strings (one per line)
 	std::stringstream ss(contents);

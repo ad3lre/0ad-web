@@ -195,14 +195,6 @@ public:
 	void Remove(const CStr& str);
 
 	/**
-	 * Replace all occurrences of one string by another string in the CStr.
-	 *
-	 * @param const CStr & strToReplace reference to search string.
-	 * @param const CStr & replaceWith reference to replace string.
-	 **/
-	void Replace(const CStr& toReplace, const CStr& replaceWith);
-
-	/**
 	 * Convert strings to printable ASCII characters with JSON-style escapes.
 	 */
 	std::string EscapeToPrintableASCII() const;

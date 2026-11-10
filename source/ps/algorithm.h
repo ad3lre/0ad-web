@@ -1,4 +1,4 @@
-/* Copyright (C) 2025 Wildfire Games.
+/* Copyright (C) 2026 Wildfire Games.
  * This file is part of 0 A.D.
  *
  * 0 A.D. is free software: you can redistribute it and/or modify
@@ -51,7 +51,9 @@ bool contains(Range&& range, const T& value)
  * @param tag The substring to search for (e.g., a placeholder like L"{civ}").
  * @param value The string to replace each occurrence of `tag` with.
  */
-inline void ReplaceSubrange(std::wstring& base, std::wstring_view tag, std::wstring_view value)
+template<typename Char>
+void ReplaceSubrange(std::basic_string<Char>& base, std::basic_string_view<std::type_identity_t<Char>> tag,
+	std::basic_string_view<std::type_identity_t<Char>> value)
 {
 	size_t pos = 0;
 	while ((pos = base.find(tag, pos)) != std::wstring::npos)

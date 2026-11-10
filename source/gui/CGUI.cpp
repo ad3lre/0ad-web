@@ -49,6 +49,7 @@
 #include "ps/VideoMode.h"
 #include "ps/XMB/XMBData.h"
 #include "ps/XML/Xeromyces.h"
+#include "ps/algorithm.h"
 #include "renderer/backend/Sampler.h"
 #include "scriptinterface/FunctionWrapper.h"
 #include "scriptinterface/Object.h"
@@ -744,7 +745,7 @@ void CGUI::Xeromyces_ReadObject(const XMBData& xmb, XMBElement element, IGUIObje
 			}
 
 			for (const std::pair<CStr, CStr>& sub : NameSubst)
-				name.Replace(sub.first, sub.second);
+				PS::ReplaceSubrange(name, sub.first, sub.second);
 
 			object->SetName(name);
 			NameSet = true;

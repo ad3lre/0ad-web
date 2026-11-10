@@ -341,22 +341,6 @@ void CStr::Remove(const CStr& str)
 	}
 }
 
-// Replace all occurrences of some substring by another
-void CStr::Replace(const CStr& toReplace, const CStr& replaceWith)
-{
-	size_t pos = 0;
-	while (pos != npos)
-	{
-		pos = find(toReplace, pos);
-		if (pos != npos)
-		{
-			erase(pos, toReplace.length());
-			insert(pos, replaceWith);
-			pos += replaceWith.length();
-		}
-	}
-}
-
 std::string CStr::EscapeToPrintableASCII() const
 {
 	std::string newStr;

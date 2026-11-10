@@ -30,6 +30,7 @@
 #include "ps/XMB/XMBData.h"
 #include "ps/XMB/XMBStorage.h"
 #include "ps/XML/Xeromyces.h"
+#include "ps/algorithm.h"
 
 #include <cstring>
 #include <memory>
@@ -48,9 +49,9 @@ namespace
 		// so > is allowed in attribute values, so we don't bother escaping it.
 
 		CStr ret = input;
-		ret.Replace("&", "&amp;");
-		ret.Replace("<", "&lt;");
-		ret.Replace("\"", "&quot;");
+		PS::ReplaceSubrange(ret, "&", "&amp;");
+		PS::ReplaceSubrange(ret, "<", "&lt;");
+		PS::ReplaceSubrange(ret, "\"", "&quot;");
 		return ret;
 	}
 
@@ -59,16 +60,16 @@ namespace
 		//     CharData ::= [^<&]* - ([^<&]* ']]>' [^<&]*)
 
 		CStr ret = input;
-		ret.Replace("&", "&amp;");
-		ret.Replace("<", "&lt;");
-		ret.Replace("]]>", "]]&gt;");
+		PS::ReplaceSubrange(ret, "&", "&amp;");
+		PS::ReplaceSubrange(ret, "<", "&lt;");
+		PS::ReplaceSubrange(ret, "]]>", "]]&gt;");
 		return ret;
 	}
 
 	CStr escapeCDATA(const char* input)
 	{
 		CStr ret = input;
-		ret.Replace("]]>", "]]>]]&gt;<![CDATA[");
+		PS::ReplaceSubrange(ret, "]]>", "]]>]]&gt;<![CDATA[");
 		return ret;
 	}
 
@@ -79,7 +80,7 @@ namespace
 		// rule, since it's only used in contexts where there's already a space
 		// between this data and the -->.
 		CStr ret = input;
-		ret.Replace("--", "\xE2\x80\x90\xE2\x80\x90");
+		PS::ReplaceSubrange(ret, "--", "\xE2\x80\x90\xE2\x80\x90");
 			// replace with U+2010 HYPHEN, because it's close enough and it's
 			// probably nicer than inserting spaces or deleting hyphens or
 			// any alternative

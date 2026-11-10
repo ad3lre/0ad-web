@@ -1655,8 +1655,8 @@ CStrW CNetServerWorker::SanitisePlayerName(const CStrW& original)
 	const size_t MAX_LENGTH = 32;
 
 	CStrW name = original;
-	name.Replace(L"[", L"{"); // remove GUI tags
-	name.Replace(L"]", L"}"); // remove for symmetry
+	PS::ReplaceSubrange(name, L"[", L"{"); // remove GUI tags
+	PS::ReplaceSubrange(name, L"]", L"}"); // remove for symmetry
 
 	// Restrict the length
 	if (name.length() > MAX_LENGTH)
