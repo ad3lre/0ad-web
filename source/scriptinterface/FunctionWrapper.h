@@ -324,7 +324,10 @@ public:
 		{
 			obj = thisGetter(rq, args);
 			if (!obj)
+			{
+				Exception::ReportUncatchable(rq);
 				return false;
+			}
 		}
 #ifdef __GNUC__
 #pragma GCC diagnostic pop
@@ -334,7 +337,10 @@ public:
 		typename args_info<callable>::arg_types outs = ConvertFromJS(rq, args, wentOk,
 			static_cast<typename args_info<callable>::arg_types*>(nullptr));
 		if (!wentOk)
+		{
+			Exception::ReportUncatchable(rq);
 			return false;
+		}
 
 		try
 		{

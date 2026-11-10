@@ -108,6 +108,12 @@ bool Exception::CatchPending(const Request& rq)
 	return true;
 }
 
+void Exception::ReportUncatchable(const Request& rq)
+{
+	if (!JS_IsExceptionPending(rq.cx))
+		JS::ReportUncatchableException(rq.cx);
+}
+
 void Exception::Raise(const Request& rq, const char* format, ...)
 {
 	va_list ap;

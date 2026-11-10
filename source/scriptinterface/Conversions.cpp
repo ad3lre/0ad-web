@@ -34,13 +34,16 @@
 
 namespace Script{
 
-// Catch the raised exception right away to ensure the stack trace gets printed.
-#define FAIL(msg) STMT(Exception::Raise(rq, msg); Exception::CatchPending(rq); return false)
+// Catch the raised exception right away to ensure the stack trace gets
+// printed. The script is then aborted without a catchable exception which is
+// required since ESR 140.
+#define FAIL(msg) STMT(Exception::Raise(rq, msg); Exception::CatchPending(rq); Exception::ReportUncatchable(rq); return false)
 
 // Implicit type conversions often hide bugs, so fail.
 #define FAIL_IF_NOT(c, v) STMT(if (!(c)) { \
 	Exception::Raise(rq, "Script value conversion check failed: %s (got type %s)", #c, JS::InformalValueTypeName(v)); \
 	Exception::CatchPending(rq); \
+	Exception::ReportUncatchable(rq); \
 	return false; \
 })
 

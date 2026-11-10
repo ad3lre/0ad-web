@@ -329,7 +329,14 @@ bool Interface::Math_random(JSContext* cx, unsigned int argc, JS::Value* vp)
 	JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
 	double r;
 	if (!Interface::CmptPrivate::GetScriptInterface(cx).MathRandom(r))
+	{
+		// Since ESR140, returning false from a JSNative without a pending or
+		// suppressed exception trips js::AssertExceptionResult in debug builds,
+		// so report the failure as an uncatchable exception.
+		Request rq(cx);
+		Exception::ReportUncatchable(rq);
 		return false;
+	}
 
 	args.rval().setNumber(r);
 	return true;

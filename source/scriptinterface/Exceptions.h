@@ -40,6 +40,14 @@ bool IsPending(const Request& rq);
 bool CatchPending(const Request& rq);
 
 /**
+ * Since ESR140, SpiderMonkey asserts in debug builds that a JSNative returning
+ * false reported an exception (js::AssertExceptionResult), so this must be called
+ * whenever an error was only logged instead of being propagated - notably after
+ * CatchPending.
+ */
+void ReportUncatchable(const Request& rq);
+
+/**
  * Raise a JS exception from C++ code.
  * This is only really relevant in JSNative functions that don't use ObjectOpResult,
  * as the latter overwrites the pending exception.
