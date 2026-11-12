@@ -31,6 +31,7 @@
 #include "ps/XMB/XMBData.h"
 #include "ps/XMB/XMBStorage.h"
 #include "ps/XML/Xeromyces.h"
+#include "ps/algorithm.h"
 #include "renderer/backend/PipelineState.h"
 #include "renderer/backend/gl/Buffer.h"
 #include "renderer/backend/gl/DeviceCommandContext.h"
@@ -332,10 +333,10 @@ CShaderProgram::CShaderProgram(
 #if CONFIG2_GLES
 		// Ugly hack to replace desktop GLSL 1.10/1.20 with GLSL ES 1.00,
 		// and also to set default float precision for fragment shaders
-		source.Replace("#version 110\n", "#version 100\nprecision highp float;\n");
-		source.Replace("#version 110\r\n", "#version 100\nprecision highp float;\n");
-		source.Replace("#version 120\n", "#version 100\nprecision highp float;\n");
-		source.Replace("#version 120\r\n", "#version 100\nprecision highp float;\n");
+		PS::ReplaceSubrange(source, "#version 110\n", "#version 100\nprecision highp float;\n");
+		PS::ReplaceSubrange(source, "#version 110\r\n", "#version 100\nprecision highp float;\n");
+		PS::ReplaceSubrange(source, "#version 120\n", "#version 100\nprecision highp float;\n");
+		PS::ReplaceSubrange(source, "#version 120\r\n", "#version 100\nprecision highp float;\n");
 #endif
 		if (!CompileGLSL(shader, path, source))
 			return;

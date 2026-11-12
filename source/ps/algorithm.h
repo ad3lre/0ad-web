@@ -56,7 +56,7 @@ void ReplaceSubrange(std::basic_string<Char>& base, std::basic_string_view<std::
 	std::basic_string_view<std::type_identity_t<Char>> value)
 {
 	size_t pos = 0;
-	while ((pos = base.find(tag, pos)) != std::wstring::npos)
+	while ((pos = base.find(tag, pos)) != std::basic_string<Char>::npos)
 	{
 		base.replace(pos, tag.length(), value);
 		pos += value.length();
