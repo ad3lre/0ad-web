@@ -52,8 +52,9 @@ double total_estimated_duration;
 // progress += task_estimated / total_estimated.
 double estimated_duration_tally;
 
-// needed for report of how long each individual task took.
-double task_elapsed_time;
+// Needed for report of how long each individual task took.
+// Only read by LOADER_LOG, which may be compiled out.
+[[maybe_unused]] double task_elapsed_time;
 
 // main purpose is to indicate whether a load is in progress, so that
 // PS::Loader::ProgressiveLoad can return 0 iff loading just completed.
