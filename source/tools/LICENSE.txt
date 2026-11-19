@@ -62,6 +62,3 @@ in particular, let us know and we can try to clarify it.
 
   templatessorter
     MIT
-
-  webservices
-    MIT / unspecified

@@ -39,11 +39,9 @@ repos:
       - id: ruff-check
         args:
           - --output-format=full
-        exclude: ^source/tools/webservices/
       - id: ruff-format
         args:
           - --diff
-        exclude: ^source/tools/webservices/
   - repo: local
     hooks:
       - id: non-breaking-space-in-0ad
