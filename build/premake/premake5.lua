@@ -264,7 +264,7 @@ function project_set_build_flags()
 		if _OPTIONS["with-lto"] then
 			linktimeoptimization("On")
 		end
-		defines { "NDEBUG", "CONFIG_FINAL=1" }
+		defines { "NDEBUG" }
 
 	filter { }
 
