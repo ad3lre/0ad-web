@@ -399,10 +399,10 @@ Trigger.prototype.SetupUnits = function()
 		if (experiments[key].timeout)
 		{
 			Trigger.prototype[key + '_timeout'] = experiments[key].timeout;
-			cmpTrigger.DoAfterDelay(4000, key + '_timeout', {});
+			cmpTrigger.DoAfterDelay(4000, new TriggerCallback(key + '_timeout'));
 		}
 
 	}
 };
 
-cmpTrigger.DoAfterDelay(3000, "SetupUnits", {});
+cmpTrigger.DoAfterDelay(3000, new TriggerCallback("SetupUnits"));

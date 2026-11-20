@@ -19,7 +19,7 @@ Trigger.prototype.EndGameAction = function()
 
 {
 	const cmpTrigger = Engine.QueryInterface(SYSTEM_ENTITY, IID_Trigger);
-	cmpTrigger.RegisterTrigger("OnPlayerWon", "EndGameAction", { "enabled": true });
-	cmpTrigger.RegisterTrigger("OnPlayerDefeated", "EndGameAction", { "enabled": true });
+	cmpTrigger.RegisterTrigger("OnPlayerWon", new TriggerCallback("EndGameAction"), true);
+	cmpTrigger.RegisterTrigger("OnPlayerDefeated", new TriggerCallback("EndGameAction"), true);
 	cmpTrigger.once = true;
 }

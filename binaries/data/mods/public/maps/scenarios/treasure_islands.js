@@ -30,8 +30,7 @@ Trigger.prototype.TreasureCollected = function(data)
 		});
 
 		// keep notifying the player that the victory condition has changed.
-		this.RegisterTrigger("OnInterval", "BattleMessage", {
-			"enabled": true,
+		this.RegisterTrigger("OnInterval", new TriggerCallback("BattleMessage"), true, {
 			"delay": 10000,
 			"interval": 12000
 		});
@@ -48,7 +47,7 @@ Trigger.prototype.TreasureCollected = function(data)
 			"message": markForTranslation("Your treasury is filled to the brim, you are victorious!"),
 			"translateMessage": true
 		});
-		this.DoAfterDelay(5000, "Victory", data.player);
+		this.DoAfterDelay(5000, new TriggerCallback("Victory", data.player));
 	}
 	else
 	{
@@ -112,5 +111,5 @@ var cmpTrigger = Engine.QueryInterface(SYSTEM_ENTITY, IID_Trigger);
 // TODO: It would be nice to get the total number of treasure on the map automatically somehow
 cmpTrigger.treasureCount = { "players": { "1": 0, "2": 0 }, "maximum": 36 };
 cmpTrigger.state = "start";
-cmpTrigger.DoAfterDelay(2000, "IntroductionMessage", {});
-cmpTrigger.RegisterTrigger("OnTreasureCollected", "TreasureCollected", { "enabled": true });
+cmpTrigger.DoAfterDelay(2000, new TriggerCallback("IntroductionMessage"));
+cmpTrigger.RegisterTrigger("OnTreasureCollected", new TriggerCallback("TreasureCollected"), true);

@@ -388,9 +388,9 @@ cmpModifiersManager.AddModifiers("no_promotion_B", {
 	"Promotion/RequiredXp": [{ "affects": ["Unit"], "replace": 50000 }],
 }, 4); // player 2 is ent 4
 
-cmpTrigger.DoAfterDelay(3000, "SetupUnits", {});
+cmpTrigger.DoAfterDelay(3000, new TriggerCallback("SetupUnits"));
 // Second run
-cmpTrigger.DoAfterDelay(150000, "RemoveSpread", {});
-cmpTrigger.DoAfterDelay(151000, "SetupUnits", {});
+cmpTrigger.DoAfterDelay(150000, new TriggerCallback("RemoveSpread"));
+cmpTrigger.DoAfterDelay(151000, new TriggerCallback("SetupUnits"));
 
-cmpTrigger.DoAfterDelay(300000, "EndGame", {});
+cmpTrigger.DoAfterDelay(300000, new TriggerCallback("EndGame"));

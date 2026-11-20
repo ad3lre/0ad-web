@@ -271,7 +271,7 @@ Trigger.prototype.SpawnCCAttackers = function()
 	}
 
 	if (this.civicCenters.size)
-		this.DoAfterDelay(ccAttackerInterval() * 60 * 1000, "SpawnCCAttackers", {});
+		this.DoAfterDelay(ccAttackerInterval() * 60 * 1000, new TriggerCallback("SpawnCCAttackers"));
 };
 
 /**
@@ -288,7 +288,7 @@ Trigger.prototype.StartCelticRitual = function()
 		TriggerHelper.SetUnitStance(ent, "defensive");
 	}
 
-	this.DoRepeatedly(5 * 1000, "UpdateCelticRitual", {});
+	this.DoRepeatedly(5 * 1000, new TriggerCallback("UpdateCelticRitual"));
 };
 
 /**
@@ -342,7 +342,7 @@ Trigger.prototype.SpawnShips = function()
 	for (const ship of this.ships)
 		this.AttackAndPatrol([ship], shipTargetClass, triggerPointShipPatrol, "Ship", true);
 
-	this.DoAfterDelay(shipRespawnTime(time) * 60 * 1000, "SpawnShips", {});
+	this.DoAfterDelay(shipRespawnTime(time) * 60 * 1000, new TriggerCallback("SpawnShips"));
 
 	const cmpTimer = Engine.QueryInterface(SYSTEM_ENTITY, IID_Timer);
 	cmpTimer.CancelTimer(this.fillShipsTimer);
@@ -401,7 +401,7 @@ Trigger.prototype.FillShips = function()
 		}
 	}
 
-	this.fillShipsTimer = this.DoAfterDelay(shipFillInterval() * 60 * 1000, "FillShips", {});
+	this.fillShipsTimer = this.DoAfterDelay(shipFillInterval() * 60 * 1000, new TriggerCallback("FillShips"));
 };
 
 /**
@@ -565,7 +565,7 @@ Trigger.prototype.UngarrisonShipsOrder = function()
 			this.shipTarget[ship] = { "landPointRef": side.landPointRef, "ungarrisonPoint": ungarrisonPoint };
 		}
 
-	this.DoAfterDelay(shipUngarrisonInterval() * 60 * 1000, "UngarrisonShipsOrder", {});
+	this.DoAfterDelay(shipUngarrisonInterval() * 60 * 1000, new TriggerCallback("UngarrisonShipsOrder"));
 };
 
 /**
@@ -631,7 +631,7 @@ Trigger.prototype.InitDanubius = function()
 	this.civicCenters = new Set(TriggerHelper.GetPlayerEntitiesByClass(gaulPlayer, "CivCentre"));
 
 	// Depends on this.heroes
-	Engine.QueryInterface(SYSTEM_ENTITY, IID_Trigger).RegisterTrigger("OnOwnershipChanged", "DanubiusOwnershipChange", { "enabled": true });
+	Engine.QueryInterface(SYSTEM_ENTITY, IID_Trigger).RegisterTrigger("OnOwnershipChanged", new TriggerCallback("DanubiusOwnershipChange"), true);
 
 	// Maps from gaia ship entity ID to ungarrison trigger point entity ID and land patrol triggerpoint name
 	this.shipTarget = {};
@@ -652,10 +652,10 @@ Trigger.prototype.InitDanubius = function()
 	this.SpawnCCAttackers();
 
 	this.SpawnShips();
-	this.DoAfterDelay(shipUngarrisonInterval() * 60 * 1000, "UngarrisonShipsOrder", {});
-	this.DoRepeatedly(5 * 1000, "CheckShipRange", {});
+	this.DoAfterDelay(shipUngarrisonInterval() * 60 * 1000, new TriggerCallback("UngarrisonShipsOrder"));
+	this.DoRepeatedly(5 * 1000, new TriggerCallback("CheckShipRange"));
 };
 
 {
-	Engine.QueryInterface(SYSTEM_ENTITY, IID_Trigger).RegisterTrigger("OnInitGame", "InitDanubius", { "enabled": true });
+	Engine.QueryInterface(SYSTEM_ENTITY, IID_Trigger).RegisterTrigger("OnInitGame", new TriggerCallback("InitDanubius"), true);
 }

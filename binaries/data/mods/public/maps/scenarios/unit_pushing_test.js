@@ -409,7 +409,7 @@ Trigger.prototype.Setup = function()
 	let time = 0;
 	for (let key in perf_experiments)
 	{
-		cmpTrigger.DoAfterDelay(1000 + time * 10000, "RunExperiment", { "exp": key });
+		cmpTrigger.DoAfterDelay(1000 + time * 10000, new TriggerCallback("RunExperiment", { "exp": key }));
 		time++;
 	}
 	/**/
@@ -428,7 +428,7 @@ Trigger.prototype.RunExperiment = function(data)
 {
 	warn("Start of " + data.exp);
 	perf_experiments[data.exp].spawn();
-	cmpTrigger.DoAfterDelay(9500, "Cleanup", {});
+	cmpTrigger.DoAfterDelay(9500, new TriggerCallback("Cleanup"));
 };
 
 Trigger.prototype.EndGame = function()
@@ -453,6 +453,6 @@ cmpModifiersManager.AddModifiers("no_promotion_B", {
 }, 4); // player 2 is ent 4
 */
 
-cmpTrigger.DoAfterDelay(4000, "Setup", {});
+cmpTrigger.DoAfterDelay(4000, new TriggerCallback("Setup"));
 
-cmpTrigger.DoAfterDelay(300000, "EndGame", {});
+cmpTrigger.DoAfterDelay(300000, new TriggerCallback("EndGame"));

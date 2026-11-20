@@ -105,11 +105,11 @@ Trigger.prototype.SpawnWolvesAndAttack = function()
 			});
 	}
 
-	this.DoAfterDelay((Math.random() * (maxWaveTime - minWaveTime) + minWaveTime) * 60 * 1000, "SpawnWolvesAndAttack", {});
+	this.DoAfterDelay((Math.random() * (maxWaveTime - minWaveTime) + minWaveTime) * 60 * 1000, new TriggerCallback("SpawnWolvesAndAttack"));
 };
 
 {
 	const cmpTrigger = Engine.QueryInterface(SYSTEM_ENTITY, IID_Trigger);
-	cmpTrigger.RegisterTrigger("OnInitGame", "DisableTechnologies", { "enabled": true });
-	cmpTrigger.DoAfterDelay(firstWaveTime * 60 * 1000, "SpawnWolvesAndAttack", {});
+	cmpTrigger.RegisterTrigger("OnInitGame", new TriggerCallback("DisableTechnologies"), true);
+	cmpTrigger.DoAfterDelay(firstWaveTime * 60 * 1000, new TriggerCallback("SpawnWolvesAndAttack"));
 }

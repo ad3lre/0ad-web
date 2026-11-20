@@ -13,8 +13,8 @@ Trigger.prototype.InitTutorial = function(data)
 	this.tutorialEvents = [];
 
 	// Register needed triggers
-	this.RegisterTrigger("OnDeserialized", "DeserializedAction", { "enabled": true });
-	this.RegisterTrigger("OnPlayerCommand", "BasePlayerCommandAction", { "enabled": true });
+	this.RegisterTrigger("OnDeserialized", new TriggerCallback("DeserializedAction"), true);
+	this.RegisterTrigger("OnPlayerCommand", new TriggerCallback("BasePlayerCommandAction"), true);
 
 	for (const step of this.tutorialSteps)
 	{
@@ -27,7 +27,7 @@ Trigger.prototype.InitTutorial = function(data)
 			if (key == "IsDone")
 				continue;
 			const action = key.substring(2) + "Action";
-			this.RegisterTrigger(key, action, { "enabled": false });
+			this.RegisterTrigger(key, new TriggerCallback(action), false);
 			this.tutorialEvents.push(key);
 		}
 	}

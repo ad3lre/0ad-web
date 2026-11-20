@@ -32,12 +32,12 @@ Trigger.prototype.SpawnAndAttack = function()
 	var rand = randFloat(1, 3);
 	this.attackTime *= rand;
 	this.attackSize = Math.round(this.attackSize * rand);
-	this.DoAfterDelay(this.attackTime, "SpawnAndAttack", {});
+	this.DoAfterDelay(this.attackTime, new TriggerCallback("SpawnAndAttack"));
 };
 
 {
 	const cmpTrigger = Engine.QueryInterface(SYSTEM_ENTITY, IID_Trigger);
 	cmpTrigger.attackSize = 1; // attack with 1 soldier
 	cmpTrigger.attackTime = 60 * 1000; // attack in 1 minute
-	cmpTrigger.DoAfterDelay(cmpTrigger.attackTime, "SpawnAndAttack", {});
+	cmpTrigger.DoAfterDelay(cmpTrigger.attackTime, new TriggerCallback("SpawnAndAttack"));
 }

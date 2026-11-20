@@ -265,11 +265,11 @@ Trigger.prototype.CaptureTheRelicVictorySetWinner = function(winningPlayers)
 	cmpTrigger.othersRelicsVictoryMessage = undefined;
 	cmpTrigger.relicsVictoryCountdownPlayers = [];
 
-	cmpTrigger.DoAfterDelay(0, "InitCaptureTheRelic", {});
-	cmpTrigger.RegisterTrigger("OnDiplomacyChanged", "CheckCaptureTheRelicCountdown", { "enabled": true });
-	cmpTrigger.RegisterTrigger("OnOwnershipChanged", "CheckCaptureTheRelicVictory", { "enabled": true });
-	cmpTrigger.RegisterTrigger("OnPlayerWon", "DeleteCaptureTheRelicVictoryMessages", { "enabled": true });
-	cmpTrigger.RegisterTrigger("OnPlayerDefeated", "CheckCaptureTheRelicCountdown", { "enabled": true });
+	cmpTrigger.DoAfterDelay(0, new TriggerCallback("InitCaptureTheRelic"));
+	cmpTrigger.RegisterTrigger("OnDiplomacyChanged", new TriggerCallback("CheckCaptureTheRelicCountdown"), true);
+	cmpTrigger.RegisterTrigger("OnOwnershipChanged", new TriggerCallback("CheckCaptureTheRelicVictory"), true);
+	cmpTrigger.RegisterTrigger("OnPlayerWon", new TriggerCallback("DeleteCaptureTheRelicVictoryMessages"), true);
+	cmpTrigger.RegisterTrigger("OnPlayerDefeated", new TriggerCallback("CheckCaptureTheRelicCountdown"), true);
 }
 
 Trigger.prototype.CAPTURE_NOTIFICATION_DURATION = 10000;

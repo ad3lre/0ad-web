@@ -165,7 +165,7 @@ Trigger.prototype.InitializeEnemyWaves = function()
 		"message": markForTranslation("The first wave will start in %(time)s!"),
 		"translateMessage": true
 	}, time);
-	this.DoAfterDelay(time, "StartAnEnemyWave", {});
+	this.DoAfterDelay(time, new TriggerCallback("StartAnEnemyWave"));
 };
 
 Trigger.prototype.StartAnEnemyWave = function()
@@ -271,7 +271,7 @@ Trigger.prototype.StartAnEnemyWave = function()
 		"translateMessage": true
 	});
 
-	this.DoAfterDelay(nextWaveTime * 60 * 1000, "StartAnEnemyWave", {});
+	this.DoAfterDelay(nextWaveTime * 60 * 1000, new TriggerCallback("StartAnEnemyWave"));
 };
 
 Trigger.prototype.PlaceTreasures = function()
@@ -280,7 +280,7 @@ Trigger.prototype.PlaceTreasures = function()
 	for (const point of triggerPoints)
 		TriggerHelper.SpawnUnits(point, pickRandom(treasures), 1, 0);
 
-	this.DoAfterDelay(treasureTime() * 60 * 1000, "PlaceTreasures", {});
+	this.DoAfterDelay(treasureTime() * 60 * 1000, new TriggerCallback("PlaceTreasures"));
 };
 
 Trigger.prototype.OnOwnershipChanged = function(data)
@@ -308,6 +308,6 @@ Trigger.prototype.OnOwnershipChanged = function(data)
 	cmpTrigger.playerCivicCenter = [];
 	cmpTrigger.gaiaHeroes = [];
 
-	cmpTrigger.RegisterTrigger("OnInitGame", "InitSurvival", { "enabled": true });
-	cmpTrigger.RegisterTrigger("OnOwnershipChanged", "OnOwnershipChanged", { "enabled": true });
+	cmpTrigger.RegisterTrigger("OnInitGame", new TriggerCallback("InitSurvival"), true);
+	cmpTrigger.RegisterTrigger("OnOwnershipChanged", new TriggerCallback("OnOwnershipChanged"), true);
 }

@@ -22,5 +22,5 @@ Trigger.prototype.InitElephantine_GarrisonBuildings = function()
 };
 
 {
-	Engine.QueryInterface(SYSTEM_ENTITY, IID_Trigger).RegisterTrigger("OnInitGame", "InitElephantine", { "enabled": true });
+	Engine.QueryInterface(SYSTEM_ENTITY, IID_Trigger).RegisterTrigger("OnInitGame", new TriggerCallback("InitElephantine"), true);
 }

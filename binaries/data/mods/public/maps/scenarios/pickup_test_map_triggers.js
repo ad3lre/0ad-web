@@ -207,13 +207,13 @@ Trigger.prototype.IslandUnitsPlayerGivesBadOrder = function()
 
 // Call everything here to easily disable/enable only some
 
-cmpTrigger.DoAfterDelay(200, "UnitsIntoRamClose", {});
-cmpTrigger.DoAfterDelay(200, "UnitsIntoRamFar", {});
-cmpTrigger.DoAfterDelay(200, "UnitsIntoRamOppositeDir", {});
-cmpTrigger.DoAfterDelay(200, "UnitsIntoRamImpossible", {});
-cmpTrigger.DoAfterDelay(200, "UnitsIntoShipClose", {});
-cmpTrigger.DoAfterDelay(200, "UnitsIntoShipFar", {});
-cmpTrigger.DoAfterDelay(200, "UnitsIntoShipTwoIslands", {});
-cmpTrigger.DoAfterDelay(200, "UnitsIntoShipThenAnotherCloseBy", {});
-cmpTrigger.DoAfterDelay(200, "UnitsIntoShipAlreadyInRange", {});
-cmpTrigger.DoAfterDelay(200, "IslandUnitsPlayerGivesBadOrder", {});
+cmpTrigger.DoAfterDelay(200, new TriggerCallback("UnitsIntoRamClose"));
+cmpTrigger.DoAfterDelay(200, new TriggerCallback("UnitsIntoRamFar"));
+cmpTrigger.DoAfterDelay(200, new TriggerCallback("UnitsIntoRamOppositeDir"));
+cmpTrigger.DoAfterDelay(200, new TriggerCallback("UnitsIntoRamImpossible"));
+cmpTrigger.DoAfterDelay(200, new TriggerCallback("UnitsIntoShipClose"));
+cmpTrigger.DoAfterDelay(200, new TriggerCallback("UnitsIntoShipFar"));
+cmpTrigger.DoAfterDelay(200, new TriggerCallback("UnitsIntoShipTwoIslands"));
+cmpTrigger.DoAfterDelay(200, new TriggerCallback("UnitsIntoShipThenAnotherCloseBy"));
+cmpTrigger.DoAfterDelay(200, new TriggerCallback("UnitsIntoShipAlreadyInRange"));
+cmpTrigger.DoAfterDelay(200, new TriggerCallback("IslandUnitsPlayerGivesBadOrder"));

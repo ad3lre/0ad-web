@@ -109,7 +109,7 @@ Trigger.prototype.RaiseWaterLevelStep = function()
 	this.DebugLog("Raising water level to " + Math.round(newLevel) + " took " + (cmpTimer.GetTime() - time));
 
 	if (newLevel < maxWaterLevel)
-		this.DoAfterDelay((debugWaterRise ? 10 : randFloat(...waterIncreaseTime) * 60) * 1000, "RaiseWaterLevelStep", {});
+		this.DoAfterDelay((debugWaterRise ? 10 : randFloat(...waterIncreaseTime) * 60) * 1000, new TriggerCallback("RaiseWaterLevelStep"));
 	else
 		this.DebugLog("Water reached final level");
 
@@ -184,6 +184,6 @@ Trigger.prototype.RaiseWaterLevelStep = function()
 	const waterRiseTime = debugWaterRise ? 0 : (InitAttributes.settings.SeaLevelRiseTime || 0);
 	const cmpTrigger = Engine.QueryInterface(SYSTEM_ENTITY, IID_Trigger);
 	cmpTrigger.GarrisonWoodenTowers();
-	cmpTrigger.DoAfterDelay((waterRiseTime - waterRiseNotificationDuration) * 60 * 1000, "RaisingWaterNotification", {});
-	cmpTrigger.DoAfterDelay(waterRiseTime * 60 * 1000, "RaiseWaterLevelStep", {});
+	cmpTrigger.DoAfterDelay((waterRiseTime - waterRiseNotificationDuration) * 60 * 1000, new TriggerCallback("RaisingWaterNotification"));
+	cmpTrigger.DoAfterDelay(waterRiseTime * 60 * 1000, new TriggerCallback("RaiseWaterLevelStep"));
 }

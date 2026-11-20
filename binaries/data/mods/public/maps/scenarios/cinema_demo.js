@@ -17,5 +17,5 @@ Trigger.prototype.StartCutscene = function()
 };
 
 const cmpTrigger = Engine.QueryInterface(SYSTEM_ENTITY, IID_Trigger);
-cmpTrigger.DoAfterDelay(1000, "CounterMessage", {});
-cmpTrigger.DoAfterDelay(5000, "StartCutscene", {});
+cmpTrigger.DoAfterDelay(1000, new TriggerCallback("CounterMessage"));
+cmpTrigger.DoAfterDelay(5000, new TriggerCallback("StartCutscene"));

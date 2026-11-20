@@ -114,32 +114,29 @@ Trigger.prototype.RangeAction = function(data)
 {
 	const cmpTrigger = Engine.QueryInterface(SYSTEM_ENTITY, IID_Trigger);
 
-	// Activate all possible triggers
-	const data = { "enabled": true };
-	cmpTrigger.RegisterTrigger("OnStructureBuilt", "StructureBuiltAction", data);
-	cmpTrigger.RegisterTrigger("OnConstructionStarted", "ConstructionStartedAction", data);
-	cmpTrigger.RegisterTrigger("OnTrainingFinished", "TrainingFinishedAction", data);
-	cmpTrigger.RegisterTrigger("OnTrainingQueued", "TrainingQueuedAction", data);
-	cmpTrigger.RegisterTrigger("OnResearchFinished", "ResearchFinishedAction", data);
-	cmpTrigger.RegisterTrigger("OnResearchQueued", "ResearchQueuedAction", data);
-	cmpTrigger.RegisterTrigger("OnOwnershipChanged", "OwnershipChangedAction", data);
-	cmpTrigger.RegisterTrigger("OnPlayerCommand", "PlayerCommandAction", data);
-	cmpTrigger.RegisterTrigger("OnAttackDetected", "AttackDetectedAction", data);
+	// Register and activate all possible triggers
+	cmpTrigger.RegisterTrigger("OnStructureBuilt", new TriggerCallback("StructureBuiltAction"), true);
+	cmpTrigger.RegisterTrigger("OnConstructionStarted", new TriggerCallback("ConstructionStartedAction"), true);
+	cmpTrigger.RegisterTrigger("OnTrainingFinished", new TriggerCallback("TrainingFinishedAction"), true);
+	cmpTrigger.RegisterTrigger("OnTrainingQueued", new TriggerCallback("TrainingQueuedAction"), true);
+	cmpTrigger.RegisterTrigger("OnResearchFinished", new TriggerCallback("ResearchFinishedAction"), true);
+	cmpTrigger.RegisterTrigger("OnResearchQueued", new TriggerCallback("ResearchQueuedAction"), true);
+	cmpTrigger.RegisterTrigger("OnOwnershipChanged", new TriggerCallback("OwnershipChangedAction"), true);
+	cmpTrigger.RegisterTrigger("OnPlayerCommand", new TriggerCallback("PlayerCommandAction"), true);
+	cmpTrigger.RegisterTrigger("OnAttackDetected", new TriggerCallback("AttackDetectedAction"), true);
 
 	cmpTrigger.numberOfTimerTrigger = 0;
 	cmpTrigger.maxNumberOfTimerTrigger = 3; // execute it 3 times maximum
 
-	cmpTrigger.RegisterTrigger("OnInterval", "IntervalAction", {
-		"enabled": true,
+	cmpTrigger.RegisterTrigger("OnInterval", new TriggerCallback("IntervalAction", { "data": "example" }), true, {
 		"delay": 10 * 1000,
 		"interval": 5 * 1000,
 	});
 
-	cmpTrigger.RegisterTrigger("OnRange", "RangeAction", {
+	cmpTrigger.RegisterTrigger("OnRange", new TriggerCallback("RangeAction"), true, {
 		"entities": cmpTrigger.GetTriggerPoints("A"), // central points to calculate the range circles
 		"players": [1], // only count entities of player 1
 		"maxRange": 40,
 		"requiredComponent": IID_UnitAI, // only count units in range
-		"enabled": true,
 	});
 }

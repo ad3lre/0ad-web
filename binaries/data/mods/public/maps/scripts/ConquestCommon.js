@@ -57,6 +57,6 @@ Trigger.prototype.ConquestAddVictoryCondition = function(data)
 	const cmpTrigger = Engine.QueryInterface(SYSTEM_ENTITY, IID_Trigger);
 	cmpTrigger.conquestDataInit = false;
 	cmpTrigger.conquestQueries = [];
-	cmpTrigger.RegisterTrigger("OnOwnershipChanged", "ConquestOwnershipChanged", { "enabled": true });
-	cmpTrigger.DoAfterDelay(0, "ConquestStartGameCount", null);
+	cmpTrigger.RegisterTrigger("OnOwnershipChanged", new TriggerCallback("ConquestOwnershipChanged"), true);
+	cmpTrigger.DoAfterDelay(0, new TriggerCallback("ConquestStartGameCount"));
 }

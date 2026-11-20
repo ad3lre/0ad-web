@@ -371,13 +371,13 @@ Trigger.prototype.JebelBarkal_Init = function()
 	const isNomad = !TriggerHelper.GetAllPlayersEntitiesByClass("CivCentre").length;
 
 	this.JebelBarkal_TrackUnits();
-	this.RegisterTrigger("OnOwnershipChanged", "JebelBarkal_OwnershipChange", { "enabled": true });
+	this.RegisterTrigger("OnOwnershipChanged", new TriggerCallback("JebelBarkal_OwnershipChange"), true);
 
 	this.JebelBarkal_SetDefenderStance();
 	this.JebelBarkal_StartRitualAnimations();
 	this.JebelBarkal_GarrisonBuildings();
 	this.JebelBarkal_TurretBuildings();
-	this.DoAfterDelay(jebelBarkal_firstCityPatrolTime(this.GetDifficulty(), isNomad) * 60 * 1000, "JebelBarkal_SpawnCityPatrolGroups", {});
+	this.DoAfterDelay(jebelBarkal_firstCityPatrolTime(this.GetDifficulty(), isNomad) * 60 * 1000, new TriggerCallback("JebelBarkal_SpawnCityPatrolGroups"));
 	this.JebelBarkal_StartAttackTimer(jebelBarkal_firstAttackTime(this.GetDifficulty(), isNomad));
 };
 
@@ -418,7 +418,7 @@ Trigger.prototype.JebelBarkal_SetDefenderStance = function()
 
 Trigger.prototype.JebelBarkal_StartRitualAnimations = function()
 {
-	this.DoRepeatedly(5 * 1000, "JebelBarkal_UpdateRitualAnimations", {});
+	this.DoRepeatedly(5 * 1000, new TriggerCallback("JebelBarkal_UpdateRitualAnimations"));
 };
 
 Trigger.prototype.JebelBarkal_UpdateRitualAnimations = function()
@@ -496,7 +496,7 @@ Trigger.prototype.JebelBarkal_SpawnCityPatrolGroups = function()
 		}
 	}
 
-	this.DoAfterDelay(jebelBarkal_cityPatrolGroup_interval(time) * 60 * 1000, "JebelBarkal_SpawnCityPatrolGroups", {});
+	this.DoAfterDelay(jebelBarkal_cityPatrolGroup_interval(time) * 60 * 1000, new TriggerCallback("JebelBarkal_SpawnCityPatrolGroups"));
 };
 
 Trigger.prototype.JebelBarkal_SpawnTemplates = function(spawnEnt, templateCounts)
@@ -618,7 +618,7 @@ Trigger.prototype.JebelBarkal_StartAttackTimer = function(delay)
 		"translateMessage": true
 	}, nextAttack);
 
-	this.DoAfterDelay(nextAttack, "JebelBarkal_SpawnAttackerGroups", {});
+	this.DoAfterDelay(nextAttack, new TriggerCallback("JebelBarkal_SpawnAttackerGroups"));
 };
 
 /**
@@ -651,5 +651,5 @@ Trigger.prototype.JebelBarkal_OwnershipChange = function(data)
 
 
 {
-	Engine.QueryInterface(SYSTEM_ENTITY, IID_Trigger).RegisterTrigger("OnInitGame", "JebelBarkal_Init", { "enabled": true });
+	Engine.QueryInterface(SYSTEM_ENTITY, IID_Trigger).RegisterTrigger("OnInitGame", new TriggerCallback("JebelBarkal_Init"), true);
 }

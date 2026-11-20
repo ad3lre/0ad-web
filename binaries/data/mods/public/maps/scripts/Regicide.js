@@ -134,7 +134,7 @@ Trigger.prototype.CheckRegicideDefeat = function(data)
 {
 	const cmpTrigger = Engine.QueryInterface(SYSTEM_ENTITY, IID_Trigger);
 	cmpTrigger.regicideHeroes = [];
-	cmpTrigger.DoAfterDelay(0, "InitRegicideGame", {});
-	cmpTrigger.RegisterTrigger("OnOwnershipChanged", "CheckRegicideDefeat", { "enabled": true });
-	cmpTrigger.RegisterTrigger("OnEntityRenamed", "RenameRegicideHero", { "enabled": true });
+	cmpTrigger.DoAfterDelay(0, new TriggerCallback("InitRegicideGame"));
+	cmpTrigger.RegisterTrigger("OnOwnershipChanged", new TriggerCallback("CheckRegicideDefeat"), true);
+	cmpTrigger.RegisterTrigger("OnEntityRenamed", new TriggerCallback("RenameRegicideHero"), true);
 }

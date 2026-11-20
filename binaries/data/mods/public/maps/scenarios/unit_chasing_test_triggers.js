@@ -264,7 +264,7 @@ Trigger.prototype.OwnershipChanged = function(msg)
 	}
 };
 
-cmpTrigger.RegisterTrigger("OnOwnershipChanged", "OwnershipChanged", { "enabled": true });
+cmpTrigger.RegisterTrigger("OnOwnershipChanged", new TriggerCallback("OwnershipChanged"), true);
 
 var cmpModifiersManager = Engine.QueryInterface(SYSTEM_ENTITY, IID_ModifiersManager);
 
@@ -276,4 +276,4 @@ cmpModifiersManager.AddModifiers("no_promotion_B", {
 	"Promotion/RequiredXp": [{ "affects": ["Unit"], "replace": 50000 }],
 }, 4); // player 2 is ent 4
 
-cmpTrigger.DoAfterDelay(3000, "SetupUnits", {});
+cmpTrigger.DoAfterDelay(3000, new TriggerCallback("SetupUnits"));

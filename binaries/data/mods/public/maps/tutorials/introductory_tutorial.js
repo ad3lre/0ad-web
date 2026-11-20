@@ -544,5 +544,5 @@ Trigger.prototype.RemoveChampions = function()
 	const cmpTrigger = Engine.QueryInterface(SYSTEM_ENTITY, IID_Trigger);
 	cmpTrigger.playerID = 1;
 	cmpTrigger.enemyID = 2;
-	cmpTrigger.RegisterTrigger("OnInitGame", "InitTutorial", { "enabled": true });
+	cmpTrigger.RegisterTrigger("OnInitGame", new TriggerCallback("InitTutorial"), true);
 }

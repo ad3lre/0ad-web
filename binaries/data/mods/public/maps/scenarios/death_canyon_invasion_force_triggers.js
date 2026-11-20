@@ -17,5 +17,5 @@ Trigger.prototype.DisableBuilding = function()
 
 {
 	const cmpTrigger = Engine.QueryInterface(SYSTEM_ENTITY, IID_Trigger);
-	cmpTrigger.RegisterTrigger("OnInitGame", "DisableBuilding", { "enabled": true });
+	cmpTrigger.RegisterTrigger("OnInitGame", new TriggerCallback("DisableBuilding"), true);
 }

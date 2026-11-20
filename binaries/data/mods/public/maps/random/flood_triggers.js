@@ -79,7 +79,7 @@ Trigger.prototype.RaiseWaterLevelStep = function(finalWaterLevel)
 
 	this.RiseWaterLevel(nextExpectedWaterLevel);
 	Engine.QueryInterface(SYSTEM_ENTITY, IID_Trigger).DoAfterDelay(this.deltaTime * 1000,
-		"RaiseWaterLevelStep", finalWaterLevel);
+		new TriggerCallback("RaiseWaterLevelStep"), finalWaterLevel);
 };
 
 Trigger.prototype.DisplayWarning = function()
@@ -104,8 +104,8 @@ Trigger.prototype.OnGlobalInitGame = function(msg)
 
 	const schedule = (targetWaterLevel, riseStartTime) =>
 	{
-		this.DoAfterDelay(riseStartTime * 1000, "RaiseWaterLevelStep", targetWaterLevel);
-		this.DoAfterDelay((riseStartTime - this.warningDuration) * 1000, "DisplayWarning");
+		this.DoAfterDelay(riseStartTime * 1000, new TriggerCallback("RaiseWaterLevelStep", targetWaterLevel));
+		this.DoAfterDelay((riseStartTime - this.warningDuration) * 1000, new TriggerCallback("DisplayWarning"));
 	};
 
 	schedule(currentWaterLevel + 1, 260);

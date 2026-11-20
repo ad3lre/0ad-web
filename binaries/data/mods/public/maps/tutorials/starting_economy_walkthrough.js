@@ -595,5 +595,5 @@ Trigger.prototype.tutorialSteps = [
 {
 	const cmpTrigger = Engine.QueryInterface(SYSTEM_ENTITY, IID_Trigger);
 	cmpTrigger.playerID = 1;
-	cmpTrigger.RegisterTrigger("OnInitGame", "InitTutorial", { "enabled": true });
+	cmpTrigger.RegisterTrigger("OnInitGame", new TriggerCallback("InitTutorial"), true);
 }

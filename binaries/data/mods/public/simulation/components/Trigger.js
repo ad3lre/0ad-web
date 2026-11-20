@@ -3,8 +3,24 @@ function Trigger() {}
 Trigger.prototype.Schema =
 	"<a:component type='system'/><empty/>";
 
+class TriggerCallback
+{
+	/**
+	 * Define a callback to be invoked on the Trigger component.
+	 * @param {string} action - Name of the method to call on the Trigger component.
+	 * @param {any} [args] - Arguments to pass to the method.
+	 */
+	constructor(action, args)
+	{
+		this.action = action;
+		this.args = args;
+	}
+}
+
+Engine.RegisterGlobal("TriggerCallback", TriggerCallback);
+
 /**
- * Events we're able to receive and call handlers for.
+ * Events that triggers can listen to.
  */
 Trigger.prototype.eventNames =
 	[
@@ -35,9 +51,11 @@ Trigger.prototype.Init = function()
 	// Difficulty used by trigger scripts (as defined in data/settings/trigger_difficulties.json).
 	this.difficulty = undefined;
 
+	// Stores arrays of trigger point entities keyed by their reference names.
 	this.triggerPoints = {};
 
-	// Each event has its own set of actions determined by the map maker.
+	// Stores individual triggers (registered by trigger scripts) by event, by name.
+	// They each specify an action -- i.e. method on this component -- to be executed when fired.
 	this.triggers = {};
 	for (const eventName of this.eventNames)
 		this.triggers[eventName] = {};
@@ -45,22 +63,21 @@ Trigger.prototype.Init = function()
 
 Trigger.prototype.RegisterTriggerPoint = function(ref, ent)
 {
-	if (!this.triggerPoints[ref])
-		this.triggerPoints[ref] = [];
-	this.triggerPoints[ref].push(ent);
+	(this.triggerPoints[ref] ??= []).push(ent);
 };
 
 Trigger.prototype.RemoveRegisteredTriggerPoint = function(ref, ent)
 {
-	if (!this.triggerPoints[ref])
+	const points = this.triggerPoints[ref];
+	if (!points)
 	{
-		warn("no trigger points found with ref "+ref);
+		warn(`Trigger.prototype.RemoveRegisteredTriggerPoint: No trigger points found with ref ${ref}.`);
 		return;
 	}
 	const i = this.triggerPoints[ref].indexOf(ent);
 	if (i == -1)
 	{
-		warn("entity " + ent + " wasn't found under the trigger points with ref "+ref);
+		warn(`Trigger.prototype.RemoveRegisteredTriggerPoint: Entity ${ent} wasn't found under the trigger points with ref ${ref}.`);
 		return;
 	}
 	this.triggerPoints[ref].splice(i, 1);
@@ -72,105 +89,115 @@ Trigger.prototype.GetTriggerPoints = function(ref)
 };
 
 /**
- * Create a trigger listening on a specific event.
+ * Create a trigger listening to a specific event.
  *
- * @param {string} event - One of eventNames
- * @param {string} name - Name of the trigger.
- *     If no action is specified in triggerData, the action will be the trigger name.
- * @param {Object} triggerData - f.e. enabled or not, delay for timers, range for range triggers.
- * @param {Object} customData - User-defined data that will be forwarded to the action.
+ * @param {string} event - One of the eventNames.
+ * @param {TriggerCallback} callback - Callback to invoke when the event occurs.
+ * @param {boolean} [enable] - Whether to enable the trigger right away.
+ * @param {string} [name] - Name, which in combination with event uniquely identifies the trigger.
+ *     Can be passed to DisableTrigger and EnableTrigger later. Defaults to callback.action.
+ * @param {Object} [eventInfo] - Additional event parameters required for some events.
+
+ *     For the 'OnRange' event:
+ * @param {number[]} [eventInfo.entities] - IDs of the source entities for the range query.
+ *     They must have the TriggerPoint compponent.
+ * @param {number[]} [eventInfo.players] - IDs of players for whose entities to watch out for.
+ * @param {number} [eventInfo.minRange] - Minimum range for the query.
+ * @param {number} [eventInfo.maxRange] - Maximum range for the query, -1 for no maxmimum.
+ * @param {number} [eventInfo.requiredComponent] - ID of a component entities need to have in order to be considered.
+ *     E.g. IID_UnitAI. Or none if 0.
  *
- * @example
- * triggerData = { enabled: true, interval: 1000, delay: 500 }
- *
- * General settings:
- *     enabled = false       * If the trigger is enabled by default.
- *     action = name         * The function (on Trigger) to call. Defaults to the trigger name.
- *
- * Range trigger:
- *     entities = [id1, id2] * Ids of the source
- *     players = [1,2,3,...] * list of player ids
- *     minRange = 0          * Minimum range for the query
- *     maxRange = -1         * Maximum range for the query (-1 = no maximum)
- *     requiredComponent = 0 * Required component id the entities will have
+ *     For the 'OnInterval' event:
+ * @param {number} [eventInfo.interval] - The interval between to calls in milliseconds.
+ * @param {number} [eventInfo.delay] - Delay before calling it for the first time. Defaults to 0.
  */
-Trigger.prototype.RegisterTrigger = function(event, name, triggerData, customData = undefined)
+Trigger.prototype.RegisterTrigger = function(event, callback, enable, eventInfo, name)
 {
-	if (!this.triggers[event])
+	const eventTriggers = this.triggers[event];
+	if (!eventTriggers)
 	{
-		warn("Trigger.js: Invalid trigger event \"" + event + "\".");
+		warn(`Trigger.prototype.RegisterTrigger: Invalid trigger event '${event}' specified.`);
 		return;
 	}
-	if (this.triggers[event][name])
+	if (eventTriggers[name])
 	{
-		warn("Trigger.js: Trigger \"" + name + "\" has been registered before. Aborting...");
+		warn(`Trigger.prototype.RegisterTrigger: Trigger with name '${name}' listening to event '${event}' has been registered before. Aborting...`);
 		return;
 	}
-	// clone the data to be sure it's only modified locally
-	// We could run into triggers overwriting each other's data otherwise.
-	// F.e. getting the wrong timer tag
-	triggerData = clone(triggerData) || { "enabled": false };
-	if (!triggerData.action)
-		triggerData.action = name;
 
-	this.triggers[event][name] = { "triggerData": triggerData, "customData": customData };
+	if (!name)
+		name = callback.action;
 
-	// setup range query
+	// Clone the event info to be sure it's only modified locally later.
+	const triggerData = { "callback": callback, "enabled": false, "eventInfo": eventInfo && clone(eventInfo) };
+	eventTriggers[name] = triggerData;
+
 	if (event == "OnRange")
 	{
-		if (!triggerData.entities)
+		if (!triggerData.eventInfo)
 		{
-			warn("Trigger.js: Range triggers should carry extra data");
+			warn(`RegisterTrigger: 'OnRange' trigger with name '${name}' doesn't specify eventInfo.`);
 			return;
 		}
-		triggerData.queries = [];
-		for (const ent of triggerData.entities)
+		if (!triggerData.eventInfo.entities)
+		{
+			warn(`Trigger.prototype.RegisterTrigger: 'OnRange' trigger with name '${name}' doesn't specifiy eventInfo.entities.`);
+			return;
+		}
+		triggerData.eventInfo.queries = [];
+		for (const ent of triggerData.eventInfo.entities)
 		{
 			const cmpTriggerPoint = Engine.QueryInterface(ent, IID_TriggerPoint);
 			if (!cmpTriggerPoint)
 			{
-				warn("Trigger.js: Range triggers must be defined on trigger points");
+				warn(`Trigger.prototype.RegisterTrigger: Entity ${ent} of eventInfo.entities lacks the TriggerPoint component.`);
 				continue;
 			}
-			triggerData.queries.push(cmpTriggerPoint.RegisterRangeTrigger(name, triggerData));
+			triggerData.eventInfo.queries.push(cmpTriggerPoint.RegisterRangeTrigger(name, triggerData.eventInfo));
 		}
 	}
 
-	if (triggerData.enabled)
+	if (enable)
 		this.EnableTrigger(event, name);
 };
 
+/**
+ * Disable an existing trigger.
+ *
+ * @param {string} event - Event that the trigger is listening to.
+ * @param {string} name - Name of the trigger.
+ */
 Trigger.prototype.DisableTrigger = function(event, name)
 {
-	if (!this.triggers[event][name])
+	const trigger = this.triggers[event][name];
+	if (!trigger)
 	{
-		warn("Trigger.js: Disabling unknown trigger " + name);
+		warn(`Trigger.prototype.DisableTrigger: Trigger with name '${name}' listening to event '${event}' doesn't exist.'`);
 		return;
 	}
 
-	const triggerData = this.triggers[event][name].triggerData;
-	// special casing interval and range triggers for performance
+	// Handle the special cases of 'OnRange' and 'OnInterval' events.
 	if (event == "OnInterval")
 	{
-		if (!triggerData.timer) // don't disable it a second time
+		if (!trigger.eventInfo.timer) // don't disable it a second time
 			return;
 		const cmpTimer = Engine.QueryInterface(SYSTEM_ENTITY, IID_Timer);
-		cmpTimer.CancelTimer(triggerData.timer);
-		triggerData.timer = null;
+		cmpTimer.CancelTimer(trigger.eventInfo.timer);
+		trigger.eventInfo.timer = null;
 	}
 	else if (event == "OnRange")
 	{
-		if (!triggerData.queries)
+		if (!trigger.eventInfo.queries)
 		{
-			warn("Trigger.js: Range query wasn't set up before trying to disable it.");
+			warn(`Trigger.prototype.DisableTrigger: Range query of 'OnRange' trigger with name '${name}' hasn't been set up.`);
 			return;
 		}
 		const cmpRangeManager = Engine.QueryInterface(SYSTEM_ENTITY, IID_RangeManager);
-		for (const query of triggerData.queries)
+		for (const query of trigger.eventInfo.queries)
 			cmpRangeManager.DisableActiveQuery(query);
 	}
 
-	triggerData.enabled = false;
+	trigger.enabled = false;
 };
 
 Trigger.prototype.DisableAllTriggers = function()
@@ -180,41 +207,48 @@ Trigger.prototype.DisableAllTriggers = function()
 			this.DisableTrigger(event, name);
 };
 
+/**
+ * Enable an existing trigger.
+ *
+ * @param {string} event - Event the trigger is listening to.
+ * @param {string} name - Name of the trigger.
+ */
 Trigger.prototype.EnableTrigger = function(event, name)
 {
-	if (!this.triggers[event][name])
+	const trigger = this.triggers[event][name];
+	if (!trigger)
 	{
-		warn("Trigger.js: Enabling unknown trigger " + name);
+		warn(`Trigger.prototype.EnableTrigger: Trigger with name '${name}' listening to event '${event}' doesn't exist.'`);
 		return;
 	}
-	const triggerData = this.triggers[event][name].triggerData;
-	// special casing interval and range triggers for performance
+
+	// Handle the special cases of 'OnRange' and 'OnInterval' events.
 	if (event == "OnInterval")
 	{
-		if (triggerData.timer) // don't enable it a second time
+		if (trigger.eventInfo.timer) // don't enable it a second time
 			return;
-		if (!triggerData.interval)
+		if (!trigger.eventInfo.interval)
 		{
-			warn("Trigger.js: An interval trigger should have an intervel in its data");
+			warn(`Trigger.prototype.EnableTrigger: 'OnInterval' trigger with name '${name}' doesn't specifiy eventInfo.interval.`);
 			return;
 		}
 		const cmpTimer = Engine.QueryInterface(SYSTEM_ENTITY, IID_Timer);
-		triggerData.timer = cmpTimer.SetInterval(this.entity, IID_Trigger, "DoAction",
-			triggerData.delay || 0, triggerData.interval, { "action": name });
+		trigger.eventInfo.timer = cmpTimer.SetInterval(this.entity, IID_Trigger, "InvokeCallback",
+			trigger.eventInfo.delay || 0, trigger.eventInfo.interval, trigger.callback);
 	}
 	else if (event == "OnRange")
 	{
-		if (!triggerData.queries)
+		if (!trigger.eventInfo.queries)
 		{
-			warn("Trigger.js: Range query wasn't set up before");
+			warn(`Trigger.prototype.EnableTrigger: Range query of 'OnRange' trigger with name '${name}' hasn't been set up.`);
 			return;
 		}
 		const cmpRangeManager = Engine.QueryInterface(SYSTEM_ENTITY, IID_RangeManager);
-		for (const query of triggerData.queries)
+		for (const query of trigger.eventInfo.queries)
 			cmpRangeManager.EnableActiveQuery(query);
 	}
 
-	triggerData.enabled = true;
+	trigger.enabled = true;
 };
 
 Trigger.prototype.OnGlobalInitGame = function(msg)
@@ -284,101 +318,100 @@ Trigger.prototype.OnGlobalDiplomacyChanged = function(msg)
 };
 
 /**
- * Execute a function after a certain delay.
+ * Execute a callback after a certain delay.
  *
- * @param {number} time - Delay in milliseconds.
- * @param {string} action - Name of the action function.
- * @param {Object} eventData - Arbitrary object that will be passed to the action function.
- * @return {number} The ID of the timer, so it can be stopped later.
+ * @param {number} delay - Delay in milliseconds.
+ * @param {TriggerCallback} callback - Callback to invoke.
+ * @return {number} - ID of the timer, with which it can be cancelled on the Timer component.
  */
-Trigger.prototype.DoAfterDelay = function(time, action, eventData)
+Trigger.prototype.DoAfterDelay = function(delay, callback)
 {
 	const cmpTimer = Engine.QueryInterface(SYSTEM_ENTITY, IID_Timer);
-	return cmpTimer.SetTimeout(SYSTEM_ENTITY, IID_Trigger, "DoAction", time, {
-		"action": action,
-		"eventData": eventData
-	});
+	return cmpTimer.SetTimeout(SYSTEM_ENTITY, IID_Trigger, "InvokeCallback", delay, callback);
 };
 
 /**
- * Execute a function each time a certain delay has passed.
+ * Execute a callback repeatedly after a certain delay.
  *
  * @param {number} interval - Interval in milleseconds between consecutive calls.
- * @param {string} action - Name of the action function.
- * @param {Object} eventData - Arbitrary object that will be passed to the action function.
- * @param {number} [start] - Optional initial delay in milleseconds before starting the calls.
- *                           If not given, interval will be used.
- * @return {number} the ID of the timer, so it can be stopped later.
- */
-Trigger.prototype.DoRepeatedly = function(time, action, eventData, start)
+ * @param {TriggerCallback} callback - Callback to invoke.
+ * @param {number} [delay] - Initial delay in milleseconds before the first calls. Defaults to the interval.
+ * @return {number} - ID of the timer, with which it can be cancelled on the Timer component.
+s */
+Trigger.prototype.DoRepeatedly = function(interval, callback, delay)
 {
 	const cmpTimer = Engine.QueryInterface(SYSTEM_ENTITY, IID_Timer);
-	return cmpTimer.SetInterval(SYSTEM_ENTITY, IID_Trigger, "DoAction", start !== undefined ? start : time, time, {
-		"action": action,
-		"eventData": eventData
-	});
+	return cmpTimer.SetInterval(SYSTEM_ENTITY, IID_Trigger, "InvokeCallback", delay ?? interval, interval, callback);
 };
 
 /**
- * This function executes the actions bound to the events.
- * It's either called directlty from other simulation scripts,
- * or from message listeners in this file
+ * Fire all triggers listening to a given event, i.e. invoke their callbacks.
+ * Either called directlty from other simulation scripts or from message listeners in this file.
  *
- * @param {string} event - One of eventNames
- * @param {Object} data - will be passed to the actions
+ * @param {string} event - One of the eventNames.
+ * @param {any} eventData - Data about the event, to be passed to the callbacks.
  */
 Trigger.prototype.CallEvent = function(event, eventData)
 {
-	if (!this.triggers[event])
+	const eventTriggers = this.triggers[event];
+	if (!eventTriggers)
 	{
-		warn("Trigger.js: Unknown trigger event called:\"" + event + "\".");
+		warn(`Trigger.prototype.CallEvent: Event '${event}' doesn't exist.'`);
 		return;
 	}
 
-	for (const name in this.triggers[event])
-		if (this.triggers[event][name].triggerData.enabled)
-			this.DoAction({
-				"action": this.triggers[event][name].triggerData.action,
-				"eventData": eventData,
-				"customData": this.triggers[event][name].customData,
-				"triggerData": this.triggers[event][name].triggerData
-			});
+	for (const name in eventTriggers)
+	{
+		const trigger = eventTriggers[name];
+		if (trigger.enabled)
+			this.InvokeCallback(trigger.callback, eventData, trigger.eventInfo);
+	}
 };
 
 /**
- * Call the action method of a trigger with the given event Data.
- * By default, call the trigger even if it is currently disabled.
+ * Fire a single trigger (i.e. invoke its callback), as if the event it is listening to had ocurred.
+ *
+ * @param {string} event - Event that the trigger is listening to.
+ * @param {string} name - Name of the trigger.
+ * @param {string} eventData - Data to be passed to the callbacks.
+ * @param {boolean} [evenIfDisabled] - Whether to fire it even if it is currently disabled.
  */
 Trigger.prototype.CallTrigger = function(event, name, eventData, evenIfDisabled = true)
 {
-	if (!this.triggers[event]?.[name])
+	const trigger = this.triggers[event]?.[name];
+	if (!trigger)
 	{
-		warn(`Trigger.js: called a trigger '${name}' for event '${event}' that wasn't found`);
+		warn(`Trigger.prototype.CallTrigger: Trigger with name '${name}' listening to event '${event}' doesn't exist.'`);
 		return;
 	}
 
-	if (!evenIfDisabled && !this.triggers[event][name].triggerData.enabled)
+	if (!evenIfDisabled && !trigger.triggerData.enabled)
 		return;
 
-	this.DoAction({
-		"action": this.triggers[event][name].triggerData.action,
-		"eventData": eventData,
-		"customData": this.triggers[event][name].customData,
-		"triggerData": this.triggers[event][name].triggerData
-	});
+	this.InvokeCallback(trigger.callback, eventData, trigger.eventInfo);
 };
 
 
 /**
- * Called by the trigger listeners to execute the actual action. Including sanity checks.
- * Intended for internal use, prefer CallEvent or CallTrigger.
+ * Invoke a callback. Intended for internal use, prefer CallEvent or CallTrigger.
  */
-Trigger.prototype.DoAction = function(msg)
+Trigger.prototype.InvokeCallback = function(callback, eventData, eventInfo)
 {
-	if (this[msg.action])
-		this[msg.action](msg?.eventData, msg?.customData, msg?.triggerData);
+	if (!(callback instanceof TriggerCallback))
+	{
+		warn(`Trigger.prototype.InvokeCallback: callback isn't an instance of TriggerCallback.`);
+		return;
+	}
+	const action = this[callback.action];
+	if (action)
+	{
+		if (callback.args)
+			action.call(this, callback.args, eventData, eventInfo);
+		else
+			action.call(this, eventData, eventInfo);
+	}
 	else
-		warn("Trigger.js: called a trigger action '" + msg.action + "' that wasn't found");
+		warn(`Trigger.prototype.InvokeCallback: Specified method/action '${callback.action}' doesn't exist.`);
 };
 
 /**

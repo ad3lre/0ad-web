@@ -239,11 +239,11 @@ Trigger.prototype.RevealGaiaWonders = function()
 
 {
 	const cmpTrigger = Engine.QueryInterface(SYSTEM_ENTITY, IID_Trigger);
-	cmpTrigger.RegisterTrigger("OnEntityRenamed", "WonderVictoryEntityRenamed", { "enabled": true });
-	cmpTrigger.RegisterTrigger("OnOwnershipChanged", "WonderVictoryOwnershipChanged", { "enabled": true });
-	cmpTrigger.RegisterTrigger("OnDiplomacyChanged", "WonderVictoryDiplomacyChanged", { "enabled": true });
-	cmpTrigger.RegisterTrigger("OnPlayerWon", "WonderVictoryPlayerWon", { "enabled": true });
-	cmpTrigger.RegisterTrigger("OnConstructionStarted", "WonderStartNotification", { "enabled": true });
-	cmpTrigger.DoAfterDelay(0, "RevealGaiaWonders", {});
+	cmpTrigger.RegisterTrigger("OnEntityRenamed", new TriggerCallback("WonderVictoryEntityRenamed"), true);
+	cmpTrigger.RegisterTrigger("OnOwnershipChanged", new TriggerCallback("WonderVictoryOwnershipChanged"), true);
+	cmpTrigger.RegisterTrigger("OnDiplomacyChanged", new TriggerCallback("WonderVictoryDiplomacyChanged"), true);
+	cmpTrigger.RegisterTrigger("OnPlayerWon", new TriggerCallback("WonderVictoryPlayerWon"), true);
+	cmpTrigger.RegisterTrigger("OnConstructionStarted", new TriggerCallback("WonderStartNotification"), true);
+	cmpTrigger.DoAfterDelay(0, new TriggerCallback("RevealGaiaWonders"));
 	cmpTrigger.wonderVictoryMessages = {};
 }
