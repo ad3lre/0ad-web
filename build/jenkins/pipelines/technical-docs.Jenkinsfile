@@ -1,4 +1,4 @@
-/* Copyright (C) 2025 Wildfire Games.
+/* Copyright (C) 2026 Wildfire Games.
  * This file is part of 0 A.D.
  *
  * 0 A.D. is free software: you can redistribute it and/or modify
@@ -39,7 +39,9 @@ pipeline {
 
         stage('Engine docs') {
             steps {
-                sh 'cd docs/doxygen/ && cmake -S . -B build-docs && cmake --build build-docs'
+                sh 'cd docs/doxygen/ && cmake -S . -B output && cmake --build output'
+                // The upload silently sends nothing when the output is missing, so fail here instead.
+                sh 'test -f docs/doxygen/output/html/index.html'
             }
         }
 
