@@ -16,10 +16,14 @@ RUN apt-get -qqy update \
         clang-14 \
         cmake \
         curl \
+        doxygen \
         g++ \
         g++-12 \
         gcc \
         gcc-12 \
+        git \
+        graphviz \
+        lcov \
         libboost-filesystem-dev \
         libboost-system-dev \
         libcurl4-gnutls-dev \
@@ -47,6 +51,7 @@ RUN apt-get -qqy update \
         python3-dev \
         python3-pip \
         subversion \
+        xsltproc \
         xz-utils \
         zlib1g-dev \
     && apt-get clean
