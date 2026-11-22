@@ -22,6 +22,9 @@ done
 
 : "${JOBS:=-j$(utils_num_online_cpu)}"
 
+# Needed to evaluate the SDL_VERSION_ATLEAST checks, empty if SDL is not installed.
+SDL_CFLAGS=$(pkg-config --cflags sdl2 2>/dev/null)
+
 if [ "${mode}" = diff ]; then
 	git diff --name-status "${commitish}" | awk '!/^D/{if ($2 ~ /(\.cpp|\.h)$/) {print "./" $2}}' >cppcheck-file-list.txt
 else
@@ -32,10 +35,12 @@ awk '!/^\.\/(binaries|build|libraries|source\/third_party)\//' <cppcheck-file-li
 
 rm -f cppcheck-error.log
 
+# SDL_CFLAGS must be split into separate arguments.
+# shellcheck disable=SC2086
 cppcheck \
 	"${JOBS}" \
 	--language=c++ \
-	--std=c++17 \
+	--std=c++20 \
 	--force \
 	--check-level=exhaustive \
 	--library=boost \
@@ -44,6 +49,7 @@ cppcheck \
 	--library=sdl \
 	--library=wxwidgets \
 	-Isource \
+	${SDL_CFLAGS} \
 	--file-list=cppcheck-file-list-filtered.txt \
 	--suppressions-list=source/tools/lint/cppcheck/suppressions-list.txt \
 	2>&1 >/dev/null | tee cppcheck-error.log >&2

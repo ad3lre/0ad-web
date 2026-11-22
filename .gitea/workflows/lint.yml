@@ -31,14 +31,15 @@ jobs:
           path: |
             apt-cache
             apt-lists
-          key: ${{ runner.os }}-apt-cache-5
+          key: ${{ runner.os }}-apt-cache-6
 
       - name: Update package db
         if: steps.apt-cache.outputs.cache-hit != 'true'
         run: sudo apt-get update
 
-      - name: Install cppcheck
-        run: sudo apt-get --assume-yes --no-install-recommends install cppcheck
+      # The SDL headers are needed to evaluate the SDL_VERSION_ATLEAST checks.
+      - name: Install cppcheck and dependencies
+        run: sudo apt-get --assume-yes --no-install-recommends install cppcheck libsdl2-dev
 
       - name: Fetch the base branch, so we can use `git diff`
         run: git fetch origin ${{ env.BASE_SHA }}

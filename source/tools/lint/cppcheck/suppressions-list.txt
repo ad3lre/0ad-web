@@ -6,6 +6,10 @@ cppcheckError:./source/lib/file/file_system.cpp
 
 *:source/third_party/*
 
+// Suppress all from the system headers, SDL is found there for the version checks
+
+*:/usr/include/*
+
 // Ignore SpiderMonkey version compile check
 
 preprocessorErrorDirective:source/scriptinterface/Engine.h
