@@ -29,6 +29,7 @@
 
 # include <SDL.h>
 # include <SDL_thread.h>
+# include <SDL_version.h>
 
 #if !SDL_VERSION_ATLEAST(2,0,2)
 #error You are using an old libsdl release. At least libsdl2 >= 2.0.2 is required.
