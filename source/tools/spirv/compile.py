@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 #
-# Copyright (C) 2025 Wildfire Games.
+# Copyright (C) 2026 Wildfire Games.
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
 # of this software and associated documentation files (the "Software"), to deal
@@ -485,14 +485,14 @@ def build_combination(
         output_xml_tree(program_tree, os.path.join(output_mod_path, "shaders", program_path))
 
 
-def build(rules, input_mod_path, output_mod_path, dependencies, program_name, process_pool):
+def build(
+    rules, input_mod_path, output_mod_path, dependencies, program_name, process_pool, rebuild
+):
     sys.stdout.write(f'Program "{program_name}"\n')
     if rules and program_name not in rules:
         sys.stdout.write("  Skip.\n")
         return
     sys.stdout.write("  Building.\n")
-
-    rebuild = False
 
     defines = []
     program_defines = []
@@ -653,6 +653,13 @@ def run():
         help="Number of jobs to run in parallel. Defaults to the number of available CPU cores.",
         default=os.cpu_count(),
     )
+    parser.add_argument(
+        "-r",
+        "--rebuild",
+        action=argparse.BooleanOptionalAction,
+        help="rebuilds shaders even if their binaries already exist. By default is disabled.",
+        default=False,
+    )
     args = parser.parse_args()
 
     if not os.path.isfile(args.rules_path):
@@ -689,6 +696,7 @@ def run():
                         args.dependency,
                         name,
                         process_pool,
+                        args.rebuild,
                     )
         else:
             build(
@@ -698,6 +706,7 @@ def run():
                 args.dependency,
                 args.program_name,
                 process_pool,
+                args.rebuild,
             )
 
 
