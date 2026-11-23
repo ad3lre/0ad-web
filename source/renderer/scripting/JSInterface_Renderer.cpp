@@ -25,7 +25,9 @@
 #include "renderer/Renderer.h"
 #include "renderer/RenderingOptions.h"
 #include "scriptinterface/FunctionWrapper.h"
+#include "scriptinterface/Object.h"
 
+#include <fmt/format.h>
 #include <string>
 
 namespace JSI_Renderer
@@ -72,6 +74,33 @@ void SetPBRBrightness(const float value)
 	g_RenderingOptions.SetPBRBrightness(value);
 }
 
+JS::Value GetRendererCapabilities(const Script::Request& rq)
+{
+	if (!CRenderer::IsInitialised())
+		return JS::UndefinedValue();
+
+	JS::RootedValue val(rq.cx);
+	Script::CreateObject(rq, &val);
+
+	const auto& capabilities{g_Renderer.GetCapabilities()};
+
+	for (const uint32_t sampleCount : {2, 4, 8, 16})
+	{
+		Script::SetProperty(
+			rq, val, fmt::format("msaa{}", sampleCount).c_str(),
+			capabilities.multisampling && capabilities.maxSampleCount >= sampleCount, true);
+	}
+
+	for (const uint32_t maxAnisotropy : {2, 4, 8, 16})
+	{
+		Script::SetProperty(
+			rq, val, fmt::format("anisotropy{}", maxAnisotropy).c_str(),
+			capabilities.anisotropicFiltering && capabilities.maxAnisotropy >= static_cast<float>(maxAnisotropy), true);
+	}
+
+	return val;
+}
+
 #define REGISTER_BOOLEAN_SCRIPT_SETTING(NAME) \
 Script::Function::Register<&Get##NAME##Enabled>(rq, "Renderer_Get" #NAME "Enabled"); \
 Script::Function::Register<&Set##NAME##Enabled>(rq, "Renderer_Set" #NAME "Enabled");
@@ -83,6 +112,7 @@ void RegisterScriptFunctions(const Script::Request& rq)
 	Script::Function::Register<&SetRenderDebugMode>(rq, "Renderer_SetRenderDebugMode");
 	Script::Function::Register<&GetPBRBrightness>(rq, "Renderer_GetPBRBrightness");
 	Script::Function::Register<&SetPBRBrightness>(rq, "Renderer_SetPBRBrightness");
+	Script::Function::Register<&GetRendererCapabilities>(rq, "Renderer_GetCapabilities");
 	REGISTER_BOOLEAN_SCRIPT_SETTING(CutsceneMode);
 	REGISTER_BOOLEAN_SCRIPT_SETTING(DisplayFrustum);
 	REGISTER_BOOLEAN_SCRIPT_SETTING(DisplayShadowsFrustum);

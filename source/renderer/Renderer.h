@@ -19,6 +19,7 @@
 #define INCLUDED_RENDERER
 
 #include "ps/Singleton.h"
+#include "renderer/backend/IDevice.h"
 #include "renderer/RenderingOptions.h"
 
 #include <cstring>
@@ -152,6 +153,8 @@ public:
 	 * high memory overhead. To validate that use PS::Memory::ScopedLinearAllocator.
 	 */
 	PS::Memory::LinearAllocator& GetLinearAllocator();
+
+	const Renderer::Backend::IDevice::Capabilities& GetCapabilities() const;
 
 protected:
 	friend class CDecalRData;

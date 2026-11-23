@@ -1083,3 +1083,8 @@ PS::Memory::LinearAllocator& CRenderer::GetLinearAllocator()
 {
 	return m->linearAllocator;
 }
+
+const Renderer::Backend::IDevice::Capabilities& CRenderer::GetCapabilities() const
+{
+	return m->device->GetCapabilities();
+}

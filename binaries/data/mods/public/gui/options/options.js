@@ -43,6 +43,11 @@ var g_DependentLabelIndentation = 25;
  */
 var g_InsaneColor = "255 0 255";
 
+function checkCapability(capabilities, capability)
+{
+	return !capability || capability.split('.').reduce((acc, key) => acc?.[key], capabilities);
+}
+
 /**
  * Defines the parsing of config strings and GUI control interaction for the different option types.
  *
@@ -157,13 +162,14 @@ var g_OptionType = {
 		},
 		"guiToValue": control => control.list_data[control.selected],
 		"guiSetter": "onSelectionChange",
-		"initGUI": (option, control) =>
+		"initGUI": (option, control, capabilities) =>
 		{
-			control.list = option.list.map(e => e.label);
-			control.list_data = option.list.map(e => e.value);
+			const list = option.list.filter(e => !e.visibility || checkCapability(capabilities, e.visibility.capability));
+			control.list = list.map(e => e.label);
+			control.list_data = list.map(e => e.value);
 			control.onHoverChange = () =>
 			{
-				const item = option.list[control.hovered];
+				const item = list[control.hovered];
 				control.tooltip = item && item.tooltip || option.tooltip;
 			};
 		}
@@ -266,6 +272,8 @@ function getHotloadData()
  */
 function displayOptions()
 {
+	const capabilities = { "renderer": Engine.Renderer_GetCapabilities() };
+
 	// Hide all controls
 	for (const body of Engine.GetGUIObjectByName("option_controls").children)
 	{
@@ -294,7 +302,7 @@ function displayOptions()
 		control.hidden = false;
 
 		if (optionType.initGUI)
-			optionType.initGUI(option, control);
+			optionType.initGUI(option, control, capabilities);
 
 		control[optionType.guiSetter] = function() {};
 		optionType.valueToGui(value, control);
@@ -303,7 +311,6 @@ function displayOptions()
 
 		control[optionType.guiSetter] = function()
 		{
-
 			const newValue = optionType.guiToValue(control);
 
 			if (optionType.sanitizeValue)

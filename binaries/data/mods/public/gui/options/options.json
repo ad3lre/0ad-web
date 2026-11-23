@@ -225,10 +225,10 @@
 				"list": [
 					{ "value": "disabled", "label": "Disabled", "tooltip": "Do not use antialiasing." },
 					{ "value": "fxaa", "label": "FXAA", "tooltip": "Fast, but simple antialiasing." },
-					{ "value": "msaa2", "label": "MSAA (2×)", "tooltip": "Slow, but high-quality antialiasing, uses two samples per pixel. Supported for GL3.3+." },
-					{ "value": "msaa4", "label": "MSAA (4×)", "tooltip": "Slow, but high-quality antialiasing, uses four samples per pixel. Supported for GL3.3+." },
-					{ "value": "msaa8", "label": "MSAA (8×)", "tooltip": "Slow, but high-quality antialiasing, uses eight samples per pixel. Supported for GL3.3+." },
-					{ "value": "msaa16", "label": "MSAA (16×)", "tooltip": "Slow, but high-quality antialiasing, uses sixteen samples per pixel. Supported for GL3.3+." }
+					{ "value": "msaa2", "label": "MSAA (2×)", "tooltip": "Slow, but high-quality antialiasing, uses two samples per pixel. Supported for GL3.3+.", "visibility": { "capability": "renderer.msaa2" } },
+					{ "value": "msaa4", "label": "MSAA (4×)", "tooltip": "Slow, but high-quality antialiasing, uses four samples per pixel. Supported for GL3.3+.", "visibility": { "capability": "renderer.msaa4" } },
+					{ "value": "msaa8", "label": "MSAA (8×)", "tooltip": "Slow, but high-quality antialiasing, uses eight samples per pixel. Supported for GL3.3+.", "visibility": { "capability": "renderer.msaa8" } },
+					{ "value": "msaa16", "label": "MSAA (16×)", "tooltip": "Slow, but high-quality antialiasing, uses sixteen samples per pixel. Supported for GL3.3+.", "visibility": { "capability": "renderer.msaa16" } }
 				]
 			},
 			{
@@ -378,10 +378,10 @@
 				"config": "textures.maxanisotropy",
 				"list": [
 					{ "value": 1, "label": "1x", "tooltip": "Disabled" },
-					{ "value": 2, "label": "2x", "tooltip": "2x" },
-					{ "value": 4, "label": "4x", "tooltip": "4x" },
-					{ "value": 8, "label": "8x", "tooltip": "8x" },
-					{ "value": 16, "label": "16x", "tooltip": "16x" }
+					{ "value": 2, "label": "2x", "tooltip": "2x", "visibility": { "capability": "renderer.anisotropy2" } },
+					{ "value": 4, "label": "4x", "tooltip": "4x", "visibility": { "capability": "renderer.anisotropy4" } },
+					{ "value": 8, "label": "8x", "tooltip": "8x", "visibility": { "capability": "renderer.anisotropy8" } },
+					{ "value": 16, "label": "16x", "tooltip": "16x", "visibility": { "capability": "renderer.anisotropy16" } }
 				]
 			}
 		]
