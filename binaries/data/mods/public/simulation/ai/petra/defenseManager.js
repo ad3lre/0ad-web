@@ -764,7 +764,13 @@ export class DefenseManager
 	{
 		if (target.hitpoints() < target.garrisonEjectHealth() * target.maxHitpoints())
 			return false;
-		const minGarrison = data.min || target.garrisonMax();
+		const capacity = +target.garrisonMax();
+		let minGarrison = data.min || capacity;
+		// The minimum needed to stop territory decay can exceed the capacity, and would then
+		// never be reached: the loop below would take every unit away from its plan or army.
+		// Capped here rather than when stored, so that it follows the current capacity.
+		if (minGarrison > capacity)
+			minGarrison = capacity;
 		if (gameState.ai.HQ.garrisonManager.numberOfGarrisonedSlots(target) >= minGarrison)
 			return false;
 		if (data.attacker)
@@ -798,6 +804,8 @@ export class DefenseManager
 			if (!ent.position())
 				return false;
 			if (!ent.hasClasses(garrisonArrowClasses))
+				return false;
+			if (!ent.canGarrison())
 				return false;
 			if (typeGarrison !== GarrisonManager.TYPE_DECAY && !allowMelee && ent.attackTypes().indexOf("Melee") != -1)
 				return false;
