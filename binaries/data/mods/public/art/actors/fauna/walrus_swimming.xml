@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<qualitylevels version="1">
+  <actor inline="" quality="low"/>
+  <actor inline="" quality="medium"/>
+  <actor inline=""/>
+  <inline version="1">
+    <castshadow/>
+    <float/>
+    <group>
+      <variant frequency="1" maxquality="medium" name="Low">
+        <mesh>skeletal/walrus_low.dae</mesh>
+      </variant>
+      <variant frequency="1" minquality="medium" maxquality="high" name="Medium">
+        <mesh>skeletal/walrus.dae</mesh>
+      </variant>
+      <variant frequency="1" minquality="high" name="High">
+        <mesh>skeletal/walrus_high.dae</mesh>
+      </variant>
+    </group>
+    <group>
+      <variant frequency="1" name="Swimming">
+        <animations>
+          <animation file="quadraped/walrus_idle.dae" name="Idle" speed="100"/>
+          <animation file="quadraped/walrus_idle.dae" name="feeding" speed="100"/>
+          <animation file="quadraped/walrus_swim.dae" name="Walk" speed="24"/>
+          <animation file="quadraped/walrus_swim.dae" name="Run" speed="24"/>
+          <animation file="quadraped/walrus_death.dae" name="Death" speed="100"/>
+        </animations>
+        <textures>
+          <texture file="skeletal/animal_walrus_norm.png" name="normTex"/>
+          <texture file="skeletal/animal_walrus_spec_wet.png" name="specTex"/>
+        </textures>
+      </variant>
+    </group>
+    <group>
+      <variant frequency="2" name="Brown">
+        <textures>
+          <texture file="skeletal/animal_walrus_01.png" name="baseTex"/>
+        </textures>
+      </variant>
+      <variant frequency="1" name="Dark">
+        <textures>
+          <texture file="skeletal/animal_walrus_02.png" name="baseTex"/>
+        </textures>
+      </variant>
+      <variant frequency="1" name="Ruddy">
+        <textures>
+          <texture file="skeletal/animal_walrus_03.png" name="baseTex"/>
+        </textures>
+      </variant>
+      <variant frequency="1" name="Pale">
+        <textures>
+          <texture file="skeletal/animal_walrus_04.png" name="baseTex"/>
+        </textures>
+      </variant>
+    </group>
+    <group>
+      <variant frequency="1" name="Alive"/>
+      <variant name="death">
+        <props>
+          <prop actor="props/units/blood_01.xml" attachpoint="root"/>
+        </props>
+      </variant>
+    </group>
+    <material>no_trans_norm_spec.xml</material>
+  </inline>
+</qualitylevels>

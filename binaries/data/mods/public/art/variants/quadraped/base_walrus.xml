@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<variant name="Base" frequency="1">
+  <animations>
+    <animation file="quadraped/walrus_idle.dae" name="Idle" speed="100"/>
+    <animation file="quadraped/walrus_idle.dae" name="feeding" speed="100"/>
+    <animation file="quadraped/walrus_walk.dae" name="Walk" speed="60"/>
+    <animation file="quadraped/walrus_run.dae" name="Run" speed="35"/>
+    <animation file="quadraped/walrus_attack.dae" name="attack_melee" event="0.5" speed="100"/>
+    <animation file="quadraped/walrus_death.dae" name="Death" speed="100"/>
+  </animations>
+</variant>

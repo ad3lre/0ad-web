@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Entity parent="template_unit_fauna_hunt_whale">
+  <Footprint>
+    <Square width="4.0" depth="8.0"/>
+    <Height>3.0</Height>
+  </Footprint>
+  <Health>
+    <Max>120</Max>
+  </Health>
+  <Identity>
+    <GenericName>Walrus</GenericName>
+    <SpecificName>Odobenus rosmarus</SpecificName>
+    <Icon>gaia/fauna_walrus.png</Icon>
+  </Identity>
+  <Loot>
+    <xp>24</xp>
+  </Loot>
+  <Position>
+    <Altitude>-1.4</Altitude>
+  </Position>
+  <ResourceSupply>
+    <Max>300</Max>
+  </ResourceSupply>
+  <Selectable>
+    <Overlay>
+      <Texture>
+        <MainTexture>256x256/ellipse.png</MainTexture>
+        <MainTextureMask>256x256/ellipse_mask.png</MainTextureMask>
+      </Texture>
+    </Overlay>
+  </Selectable>
+  <StatusBars>
+    <HeightOffset>4.0</HeightOffset>
+  </StatusBars>
+  <UnitMotion>
+    <WalkSpeed op="mul">0.4</WalkSpeed>
+    <Acceleration op="mul">0.4</Acceleration>
+  </UnitMotion>
+  <VisualActor>
+    <Actor>fauna/walrus_swimming.xml</Actor>
+  </VisualActor>
+</Entity>

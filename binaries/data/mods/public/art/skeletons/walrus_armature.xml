@@ -1,0 +1,97 @@
+<?xml version='1.0' encoding='utf-8'?>
+<skeletons>
+  <standard_skeleton title="Walrus Armature" id="Walrus_Armature">
+    <bone name="Walrus_Root">
+      <bone name="Spine_01">
+        <bone name="Spine_02">
+          <bone name="Spine_03">
+            <bone name="Tail" />
+          </bone>
+          <bone name="Hindleg_L">
+            <bone name="Hindflipper_L" />
+          </bone>
+          <bone name="Hindleg_R">
+            <bone name="Hindflipper_R" />
+          </bone>
+        </bone>
+        <bone name="Shoulder_L">
+          <bone name="Foreleg_L">
+            <bone name="Foreflipper_L" />
+          </bone>
+        </bone>
+        <bone name="Shoulder_R">
+          <bone name="Foreleg_R">
+            <bone name="Foreflipper_R" />
+          </bone>
+        </bone>
+      </bone>
+      <bone name="Pelvis" />
+      <bone name="Neck">
+        <bone name="Head" />
+      </bone>
+      <bone name="Chest" />
+    </bone>
+  </standard_skeleton>
+  <skeleton title="Walrus Armature" target="Walrus_Armature">
+    <identifier>
+      <root>Walrus_Root</root>
+    </identifier>
+    <bone name="Walrus_Root">
+      <target>Walrus_Root</target>
+      <bone name="Spine_01">
+        <target>Spine_01</target>
+        <bone name="Spine_02">
+          <target>Spine_02</target>
+          <bone name="Spine_03">
+            <target>Spine_03</target>
+            <bone name="Tail">
+              <target>Tail</target>
+            </bone>
+          </bone>
+          <bone name="Hindleg_L">
+            <target>Hindleg_L</target>
+            <bone name="Hindflipper_L">
+              <target>Hindflipper_L</target>
+            </bone>
+          </bone>
+          <bone name="Hindleg_R">
+            <target>Hindleg_R</target>
+            <bone name="Hindflipper_R">
+              <target>Hindflipper_R</target>
+            </bone>
+          </bone>
+        </bone>
+        <bone name="Shoulder_L">
+          <target>Shoulder_L</target>
+          <bone name="Foreleg_L">
+            <target>Foreleg_L</target>
+            <bone name="Foreflipper_L">
+              <target>Foreflipper_L</target>
+            </bone>
+          </bone>
+        </bone>
+        <bone name="Shoulder_R">
+          <target>Shoulder_R</target>
+          <bone name="Foreleg_R">
+            <target>Foreleg_R</target>
+            <bone name="Foreflipper_R">
+              <target>Foreflipper_R</target>
+            </bone>
+          </bone>
+        </bone>
+      </bone>
+      <bone name="Pelvis">
+        <target>Pelvis</target>
+      </bone>
+      <bone name="Neck">
+        <target>Neck</target>
+        <bone name="Head">
+          <target>Head</target>
+        </bone>
+      </bone>
+      <bone name="Chest">
+        <target>Chest</target>
+      </bone>
+    </bone>
+  </skeleton>
+</skeletons>
