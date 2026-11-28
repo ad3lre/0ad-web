@@ -64,6 +64,46 @@ jobs:
       - name: Check for issues with copyright
         run: ./source/tools/lint/copyright/copyright.sh --from ${{ env.BASE_SHA }} --to ${{ env.HEAD_SHA }}
 
+  pngcheck:
+    runs-on: ubuntu-latest
+    env:
+      GIT_LFS_SKIP_SMUDGE: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 100
+
+      - name: Fetch the base branch, so we can use `git diff`
+        run: git fetch --depth=100 origin ${{ env.BASE_SHA }}
+
+      # cache only works for items in workspace, so configure apt to allow for caching.
+      - name: Setup apt cache locations
+        run: |
+          mkdir -p apt-cache/archives/partial
+          mkdir -p apt-lists/partial
+          mkdir -p apt-lists/auxfiles
+          sudo echo "Dir::Cache \"$(realpath apt-cache)\";" >/etc/apt/apt.conf.d/99cachelocation
+          sudo echo "Dir::State::lists \"$(realpath apt-lists)\";" >>/etc/apt/apt.conf.d/99cachelocation
+
+      - name: Cache apt pkg db and and deb files
+        id: apt-cache
+        uses: actions/cache@v6
+        with:
+          path: |
+            apt-cache
+            apt-lists
+          key: ${{ runner.os }}-apt-cache-pngcheck-1
+
+      - name: Update package db
+        if: steps.apt-cache.outputs.cache-hit != 'true'
+        run: sudo apt-get update
+
+      - name: Install pngcheck
+        run: sudo apt-get --assume-yes --no-install-recommends install pngcheck
+
+      - name: Check PNG files for corruption
+        run: ./source/tools/lint/pngcheck/pngcheck.sh --from ${{ env.BASE_SHA }} --to ${{ env.HEAD_SHA }} --lfs-pull
+
   jenkinsfiles:
     runs-on: ubuntu-latest
     steps:

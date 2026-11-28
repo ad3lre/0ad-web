@@ -37,6 +37,13 @@ else
 	echo "Cppcheck not found in path"
 fi
 
+if command -v pngcheck >/dev/null; then
+	# shellcheck disable=SC2086
+	./pngcheck/pngcheck.sh ${args} || has_errors=true
+else
+	echo "pngcheck not found in path"
+fi
+
 if [ -n "${commitish}" ]; then
 	# shellcheck disable=SC2086
 	copyright/copyright.sh --from ${commitish} || has_errors=true

@@ -21,6 +21,15 @@ Adding library cfg's for other deps could improve cppchecks ability to find issu
 
 A linter for checking copyright dates in file headers are up to date.
 
+## pngcheck
+
+A linter for checking PNG files are structurally valid.
+
+It requires pngcheck, available as the 'pngcheck' package on Debian and Ubuntu.
+
+PNGs are stored in LFS, so their content must be available locally before
+checking them, alternatively pass --lfs-pull.
+
 ## eslint
 
 For eslint run 'pre-commt run eslint -a'
