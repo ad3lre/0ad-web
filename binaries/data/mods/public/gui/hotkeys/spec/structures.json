@@ -297,7 +297,7 @@
 			},
 			"selection.structures.theater": {
 				"name": "Select Theater",
-				"desc": "Select a Theater Gymnasium."
+				"desc": "Select a built Theater."
 			},
 			"selection.structures.gymnasium": {
 				"name": "Select Gymnasium",
