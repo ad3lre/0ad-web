@@ -50,6 +50,7 @@ void Sidebar::OnSwitchTo()
 	{
 		m_AlreadyDisplayed = true;
 		OnFirstDisplay();
+		FitInside();
 	}
 
 	if (m_BottomBar)

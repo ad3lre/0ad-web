@@ -589,8 +589,6 @@ void MapSidebar::OnFirstDisplay()
 			scriptChoice->Append(name, new AtObjClientData(*data["settings"]));
 	}
 	scriptChoice->SetSelection(0);
-
-	Layout();
 }
 
 void MapSidebar::OnMapReload()

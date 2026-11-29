@@ -1030,8 +1030,6 @@ void PlayerSidebar::OnFirstDisplay()
 	m_PlayerSettingsCtrl->ReadFromEngine();
 
 	m_Loaded = true;
-
-	Layout();
 }
 
 void PlayerSidebar::OnMapReload()
