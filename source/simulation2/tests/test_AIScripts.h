@@ -24,6 +24,7 @@
 #include "lib/os_path.h"
 #include "lib/status.h"
 #include "ps/Filesystem.h"
+#include "ps/scripting/JSInterface_VFS.h"
 #include "scriptinterface/Context.h"
 #include "scriptinterface/FunctionWrapper.h"
 #include "scriptinterface/Interface.h"
@@ -36,6 +37,7 @@
 /**
  * Runs simulation/ai/<name>/tests/test_*.js as ES modules,
  * so they can import the AI files like the engine does.
+ * The globalscripts are loaded first, as in the AI context.
  * Each test module exports a default function which is called.
  */
 class TestAIScripts : public CxxTest::TestSuite
@@ -76,6 +78,11 @@ public:
 				ScriptTestSetup(script);
 
 				const Script::Request rq{script};
+				// Give the tests the same globals as the AI context (see CAIWorker).
+				// Globalscripts may use VFS script functions.
+				JSI_VFS::RegisterScriptFunctions_ReadOnlySimulation(rq);
+				TSM_ASSERT(path.string8(), script.LoadGlobalScripts());
+
 				Script::ModuleLoader::Result result{script.GetModuleLoader().LoadModule(rq, path)};
 				g_ScriptContext->RunJobs();
 
