@@ -86,13 +86,15 @@ if [ -n "$MIN_OSX_VERSION" ]; then
 fi
 
 CFLAGS="$CFLAGS $C_FLAGS -fvisibility=hidden"
-CXXFLAGS="$CXXFLAGS $C_FLAGS -stdlib=libc++ -std=c++17"
-OBJCFLAGS="$OBJCFLAGS $C_FLAGS"
-OBJCXXFLAGS="$OBJCXXFLAGS $C_FLAGS"
+CXXFLAGS="$CXXFLAGS $C_FLAGS -stdlib=libc++ -std=c++17 -fvisibility=hidden"
+OBJCFLAGS="$OBJCFLAGS $C_FLAGS -fvisibility=hidden"
+OBJCXXFLAGS="$OBJCXXFLAGS $C_FLAGS -fvisibility=hidden"
 
 # Annoyingly, ARCH use is rather unstandardised. Some libs expect -arch, others different things.
 ARCHLESS_CFLAGS=$CFLAGS
 ARCHLESS_CXXFLAGS=$CXXFLAGS
+ARCHLESS_OBJCFLAGS=$OBJCFLAGS
+ARCHLESS_OBJCXXFLAGS=$OBJCXXFLAGS
 ARCHLESS_LDFLAGS="$LDFLAGS -stdlib=libc++"
 
 # If ARCH isn't set, use the native architecture
@@ -191,9 +193,9 @@ echo "Building zlib..."
 
 ZLIB_DIR="$(pwd)/zlib"
 (
-	LIB_VERSION="${ZLIB_VERSION}"
-	LIB_ARCHIVE="$LIB_VERSION.tar.gz"
-	LIB_DIRECTORY=$LIB_VERSION
+	LIB_VERSION="${ZLIB_VERSION}+wfg1"
+	LIB_ARCHIVE="${ZLIB_VERSION}.tar.gz"
+	LIB_DIRECTORY="${ZLIB_VERSION}"
 	LIB_URL="https://zlib.net/fossils/"
 
 	mkdir -p zlib
@@ -230,9 +232,9 @@ ZLIB_DIR="$(pwd)/zlib"
 echo "Building libcurl..."
 
 (
-	LIB_VERSION="${CURL_VERSION}"
-	LIB_ARCHIVE="$LIB_VERSION.tar.bz2"
-	LIB_DIRECTORY="$LIB_VERSION"
+	LIB_VERSION="${CURL_VERSION}+wfg1"
+	LIB_ARCHIVE="${CURL_VERSION}.tar.bz2"
+	LIB_DIRECTORY="${CURL_VERSION}"
 	LIB_URL="http://curl.haxx.se/download/"
 
 	mkdir -p libcurl
@@ -294,9 +296,9 @@ echo "Building libiconv..."
 
 ICONV_DIR="$(pwd)/iconv"
 (
-	LIB_VERSION="${ICONV_VERSION}"
-	LIB_ARCHIVE="$LIB_VERSION.tar.gz"
-	LIB_DIRECTORY="$LIB_VERSION"
+	LIB_VERSION="${ICONV_VERSION}+wfg1"
+	LIB_ARCHIVE="${ICONV_VERSION}.tar.gz"
+	LIB_DIRECTORY="${ICONV_VERSION}"
 	LIB_URL="http://ftp.gnu.org/pub/gnu/libiconv/"
 
 	mkdir -p iconv
@@ -334,9 +336,9 @@ ICONV_DIR="$(pwd)/iconv"
 echo "Building libxml2..."
 
 (
-	LIB_VERSION="${XML2_VERSION}"
-	LIB_ARCHIVE="$LIB_VERSION.tar.xz"
-	LIB_DIRECTORY="$LIB_VERSION"
+	LIB_VERSION="${XML2_VERSION}+wfg1"
+	LIB_ARCHIVE="${XML2_VERSION}.tar.xz"
+	LIB_DIRECTORY="${XML2_VERSION}"
 	LIB_URL="https://download.gnome.org/sources/libxml2/2.13/"
 
 	mkdir -p libxml2
@@ -379,9 +381,9 @@ echo "Building libxml2..."
 echo "Building SDL2..."
 
 (
-	LIB_VERSION="${SDL2_VERSION}"
-	LIB_ARCHIVE="$LIB_VERSION.tar.gz"
-	LIB_DIRECTORY=$LIB_VERSION
+	LIB_VERSION="${SDL2_VERSION}+wfg1"
+	LIB_ARCHIVE="${SDL2_VERSION}.tar.gz"
+	LIB_DIRECTORY="${SDL2_VERSION}"
 	LIB_URL="https://libsdl.org/release/"
 
 	mkdir -p sdl2
@@ -426,9 +428,9 @@ echo "Building SDL2..."
 echo "Building Boost..."
 
 (
-	LIB_VERSION="${BOOST_VERSION}"
-	LIB_ARCHIVE="$LIB_VERSION.tar.bz2"
-	LIB_DIRECTORY="$LIB_VERSION"
+	LIB_VERSION="${BOOST_VERSION}+wfg1"
+	LIB_ARCHIVE="${BOOST_VERSION}.tar.bz2"
+	LIB_DIRECTORY="${BOOST_VERSION}"
 	LIB_URL="https://archives.boost.io/release/1.81.0/source/"
 
 	mkdir -p boost
@@ -474,9 +476,9 @@ echo "Building Boost..."
 echo "Building wxWidgets..."
 
 (
-	LIB_VERSION="${WXWIDGETS_VERSION}"
-	LIB_ARCHIVE="$LIB_VERSION.tar.bz2"
-	LIB_DIRECTORY="$LIB_VERSION"
+	LIB_VERSION="${WXWIDGETS_VERSION}+wfg3"
+	LIB_ARCHIVE="${WXWIDGETS_VERSION}.tar.bz2"
+	LIB_DIRECTORY="${WXWIDGETS_VERSION}"
 	LIB_URL="http://github.com/wxWidgets/wxWidgets/releases/download/v3.2.10/"
 
 	mkdir -p wxwidgets
@@ -523,6 +525,8 @@ echo "Building wxWidgets..."
 			../configure \
 				CFLAGS="$ARCHLESS_CFLAGS" \
 				CXXFLAGS="$ARCHLESS_CXXFLAGS" \
+				OBJCFLAGS="$ARCHLESS_OBJCFLAGS" \
+				OBJCXXFLAGS="$ARCHLESS_OBJCXXFLAGS" \
 				CPPFLAGS="-D__ASSERT_MACROS_DEFINE_VERSIONS_WITHOUT_UNDERSCORES=1" \
 				LDFLAGS="$ARCHLESS_LDFLAGS" $CONF_OPTS || die
 			make "${JOBS}" || die
@@ -539,9 +543,9 @@ echo "Building wxWidgets..."
 echo "Building libpng..."
 
 (
-	LIB_VERSION="${PNG_VERSION}"
-	LIB_ARCHIVE="$LIB_VERSION.tar.gz"
-	LIB_DIRECTORY="$LIB_VERSION"
+	LIB_VERSION="${PNG_VERSION}+wfg1"
+	LIB_ARCHIVE="${PNG_VERSION}.tar.gz"
+	LIB_DIRECTORY="${PNG_VERSION}"
 	LIB_URL="http://download.sourceforge.net/libpng/"
 
 	mkdir -p libpng
@@ -581,9 +585,9 @@ echo "Building libpng..."
 echo "Building freetype..."
 
 (
-	LIB_VERSION="${FREETYPE_VERSION}"
-	LIB_ARCHIVE="$LIB_VERSION.tar.gz"
-	LIB_DIRECTORY="$LIB_VERSION"
+	LIB_VERSION="${FREETYPE_VERSION}+wfg1"
+	LIB_ARCHIVE="${FREETYPE_VERSION}.tar.gz"
+	LIB_DIRECTORY="${FREETYPE_VERSION}"
 	LIB_URL="https://download.savannah.gnu.org/releases/freetype/"
 
 	mkdir -p freetype
@@ -626,9 +630,9 @@ echo "Building libogg..."
 
 OGG_DIR="$(pwd)/libogg"
 (
-	LIB_VERSION="${OGG_VERSION}"
-	LIB_ARCHIVE="$LIB_VERSION.tar.gz"
-	LIB_DIRECTORY="$LIB_VERSION"
+	LIB_VERSION="${OGG_VERSION}+wfg1"
+	LIB_ARCHIVE="${OGG_VERSION}.tar.gz"
+	LIB_DIRECTORY="${OGG_VERSION}"
 	LIB_URL="http://downloads.xiph.org/releases/ogg/"
 
 	mkdir -p libogg
@@ -664,9 +668,9 @@ OGG_DIR="$(pwd)/libogg"
 echo "Building libvorbis..."
 
 (
-	LIB_VERSION="${VORBIS_VERSION}"
-	LIB_ARCHIVE="$LIB_VERSION.tar.gz"
-	LIB_DIRECTORY="$LIB_VERSION"
+	LIB_VERSION="${VORBIS_VERSION}+wfg1"
+	LIB_ARCHIVE="${VORBIS_VERSION}.tar.gz"
+	LIB_DIRECTORY="${VORBIS_VERSION}"
 	LIB_URL="http://downloads.xiph.org/releases/vorbis/"
 
 	mkdir -p vorbis
@@ -706,9 +710,9 @@ echo "Building GMP..."
 
 GMP_DIR="$(pwd)/gmp"
 (
-	LIB_VERSION="${GMP_VERSION}"
-	LIB_ARCHIVE="$LIB_VERSION.tar.bz2"
-	LIB_DIRECTORY="$LIB_VERSION"
+	LIB_VERSION="${GMP_VERSION}+wfg1"
+	LIB_ARCHIVE="${GMP_VERSION}.tar.bz2"
+	LIB_DIRECTORY="${GMP_VERSION}"
 	LIB_URL="https://gmplib.org/download/gmp/"
 
 	mkdir -p gmp
@@ -753,9 +757,9 @@ echo "Building Nettle..."
 
 NETTLE_DIR="$(pwd)/nettle"
 (
-	LIB_VERSION="${NETTLE_VERSION}"
-	LIB_ARCHIVE="$LIB_VERSION.tar.gz"
-	LIB_DIRECTORY="$LIB_VERSION"
+	LIB_VERSION="${NETTLE_VERSION}+wfg1"
+	LIB_ARCHIVE="${NETTLE_VERSION}.tar.gz"
+	LIB_DIRECTORY="${NETTLE_VERSION}"
 	LIB_URL="https://ftp.gnu.org/gnu/nettle/"
 
 	mkdir -p nettle
@@ -803,9 +807,9 @@ echo "Building GnuTLS..."
 
 GNUTLS_DIR="$(pwd)/gnutls"
 (
-	LIB_VERSION="${GNUTLS_VERSION}"
-	LIB_ARCHIVE="$LIB_VERSION.tar.xz"
-	LIB_DIRECTORY="$LIB_VERSION"
+	LIB_VERSION="${GNUTLS_VERSION}+wfg1"
+	LIB_ARCHIVE="${GNUTLS_VERSION}.tar.xz"
+	LIB_DIRECTORY="${GNUTLS_VERSION}"
 	LIB_URL="https://www.gnupg.org/ftp/gcrypt/gnutls/v3.8/"
 
 	mkdir -p gnutls
@@ -868,9 +872,9 @@ GNUTLS_DIR="$(pwd)/gnutls"
 echo "Building gloox..."
 
 (
-	LIB_VERSION="${GLOOX_VERSION}"
-	LIB_ARCHIVE="$LIB_VERSION.tar.bz2"
-	LIB_DIRECTORY="$LIB_VERSION"
+	LIB_VERSION="${GLOOX_VERSION}+wfg1"
+	LIB_ARCHIVE="${GLOOX_VERSION}.tar.bz2"
+	LIB_DIRECTORY="${GLOOX_VERSION}"
 	LIB_URL="https://releases.wildfiregames.com/libs/"
 
 	mkdir -p gloox
@@ -919,8 +923,8 @@ echo "Building gloox..."
 echo "Building ICU..."
 
 (
-	LIB_VERSION="${ICU_VERSION}"
-	LIB_ARCHIVE="$LIB_VERSION-src.tgz"
+	LIB_VERSION="${ICU_VERSION}+wfg1"
+	LIB_ARCHIVE="${ICU_VERSION}-src.tgz"
 	LIB_DIRECTORY="icu"
 	LIB_URL="https://github.com/unicode-org/icu/releases/download/release-69-1/"
 
@@ -988,9 +992,9 @@ echo "Building ICU..."
 echo "Building ENet..."
 
 (
-	LIB_VERSION="${ENET_VERSION}"
-	LIB_ARCHIVE="$LIB_VERSION.tar.gz"
-	LIB_DIRECTORY="$LIB_VERSION"
+	LIB_VERSION="${ENET_VERSION}+wfg1"
+	LIB_ARCHIVE="${ENET_VERSION}.tar.gz"
+	LIB_DIRECTORY="${ENET_VERSION}"
 	LIB_URL="http://enet.bespin.org/download/"
 
 	mkdir -p enet
@@ -1029,9 +1033,9 @@ echo "Building ENet..."
 echo "Building MiniUPnPc..."
 
 (
-	LIB_VERSION="${MINIUPNPC_VERSION}"
-	LIB_ARCHIVE="$LIB_VERSION.tar.gz"
-	LIB_DIRECTORY="$LIB_VERSION"
+	LIB_VERSION="${MINIUPNPC_VERSION}+wfg1"
+	LIB_ARCHIVE="${MINIUPNPC_VERSION}.tar.gz"
+	LIB_DIRECTORY="${MINIUPNPC_VERSION}"
 	LIB_URL="http://miniupnp.free.fr/files/"
 
 	mkdir -p miniupnpc
@@ -1066,9 +1070,9 @@ echo "Building MiniUPnPc..."
 echo "Building libsodium..."
 
 (
-	LIB_VERSION="${SODIUM_VERSION}"
-	LIB_ARCHIVE="$SODIUM_VERSION.tar.gz"
-	LIB_DIRECTORY="$LIB_VERSION"
+	LIB_VERSION="${SODIUM_VERSION}+wfg1"
+	LIB_ARCHIVE="${SODIUM_VERSION}.tar.gz"
+	LIB_DIRECTORY="${SODIUM_VERSION}"
 	LIB_URL="https://download.libsodium.org/libsodium/releases/"
 
 	mkdir -p libsodium
@@ -1107,14 +1111,15 @@ echo "Building libsodium..."
 
 echo "Building OpenAL Soft"
 (
-	LIB_DIRECTORY="openal-soft-$OPENAL_SOFT_VERSION"
-	LIB_ARCHIVE="$OPENAL_SOFT_VERSION.tar.gz"
+	LIB_VERSION="${OPENAL_SOFT_VERSION}+wfg1"
+	LIB_DIRECTORY="openal-soft-${OPENAL_SOFT_VERSION}"
+	LIB_ARCHIVE="${OPENAL_SOFT_VERSION}.tar.gz"
 	LIB_URL="https://github.com/kcat/openal-soft/archive/refs/tags/"
 
 	mkdir -p openal-soft
 	cd openal-soft
 
-	if [ $force_rebuild = "true" ] || [ ! -e .already-built ] || [ "$(cat .already-built)" != "$OPENAL_SOFT_VERSION" ]; then
+	if [ $force_rebuild = "true" ] || [ ! -e .already-built ] || [ "$(cat .already-built)" != "$LIB_VERSION" ]; then
 		INSTALL_DIR="$(pwd)"
 
 		rm -f .already-built
@@ -1137,7 +1142,7 @@ echo "Building OpenAL Soft"
 		cmake --build libopenal-soft "${JOBS}" --target install || die
 
 		cp -f lib/pkgconfig/* "$PC_PATH"
-		echo "$OPENAL_SOFT_VERSION" >.already-built
+		echo "$LIB_VERSION" >.already-built
 	else
 		already_built
 	fi
@@ -1147,14 +1152,15 @@ echo "Building OpenAL Soft"
 echo "Building fmt..."
 
 (
-	LIB_DIRECTORY="fmt-$FMT_VERSION"
-	LIB_ARCHIVE="$FMT_VERSION.tar.gz"
+	LIB_VERSION="${FMT_VERSION}+wfg1"
+	LIB_DIRECTORY="fmt-${FMT_VERSION}"
+	LIB_ARCHIVE="${FMT_VERSION}.tar.gz"
 	LIB_URL="https://github.com/fmtlib/fmt/archive/"
 
 	mkdir -p fmt
 	cd fmt
 
-	if [ $force_rebuild = "true" ] || [ ! -e .already-built ] || [ "$(cat .already-built)" != "$FMT_VERSION" ]; then
+	if [ $force_rebuild = "true" ] || [ ! -e .already-built ] || [ "$(cat .already-built)" != "$LIB_VERSION" ]; then
 		INSTALL_DIR="$(pwd)"
 
 		rm -f .already-built
@@ -1174,7 +1180,7 @@ echo "Building fmt..."
 		cmake --build libfmt "${JOBS}" --target install || die
 
 		cp -f lib/pkgconfig/* "$PC_PATH"
-		echo "$FMT_VERSION" >.already-built
+		echo "$LIB_VERSION" >.already-built
 	else
 		already_built
 	fi
@@ -1184,14 +1190,15 @@ echo "Building fmt..."
 echo "Building Molten VK..."
 
 (
-	LIB_DIRECTORY="MoltenVK-$MOLTENVK_VERSION"
-	LIB_ARCHIVE="v$MOLTENVK_VERSION.tar.gz"
+	LIB_VERSION="${MOLTENVK_VERSION}+wfg1"
+	LIB_DIRECTORY="MoltenVK-${MOLTENVK_VERSION}"
+	LIB_ARCHIVE="v${MOLTENVK_VERSION}.tar.gz"
 	LIB_URL="https://github.com/KhronosGroup/MoltenVK/archive/refs/tags/"
 
 	mkdir -p "molten-vk"
 	cd "molten-vk"
 
-	if [ $force_rebuild = "true" ] || [ ! -e .already-built ] || [ "$(cat .already-built)" != "$MOLTENVK_VERSION" ] || [ ! -e ../../../binaries/system/libMoltenVK.dylib ]; then
+	if [ $force_rebuild = "true" ] || [ ! -e .already-built ] || [ "$(cat .already-built)" != "$LIB_VERSION" ] || [ ! -e ../../../binaries/system/libMoltenVK.dylib ]; then
 		INSTALL_DIR="../../../binaries/system/"
 
 		rm -f .already-built
@@ -1220,7 +1227,7 @@ echo "Building Molten VK..."
 		# We don't use the provided install command, because we haven't got enough permissions to use it.
 		mv $LIB_DIRECTORY/Package/Latest/MoltenVK/dylib/macOS/libMoltenVK.dylib $INSTALL_DIR || die
 
-		echo "$MOLTENVK_VERSION" >.already-built
+		echo "$LIB_VERSION" >.already-built
 	else
 		already_built
 	fi
