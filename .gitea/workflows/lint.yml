@@ -31,7 +31,7 @@ jobs:
           path: |
             apt-cache
             apt-lists
-          key: ${{ runner.os }}-apt-cache-6
+          key: ${{ runner.os }}-apt-cache-7
 
       - name: Update package db
         if: steps.apt-cache.outputs.cache-hit != 'true'
