@@ -98,7 +98,6 @@ CMaterial CMaterialManager::LoadMaterial(const VfsPath& pathname)
 	EL(required_texture);
 	AT(effect);
 	AT(if);
-	AT(define);
 	AT(quality);
 	AT(material);
 	AT(name);
@@ -145,6 +144,14 @@ CMaterial CMaterialManager::LoadMaterial(const VfsPath& pathname)
 		{
 			const CStr pass{attrs.GetNamedItem(at_pass)};
 			CMaterial::Shader shader{CStrIntern{attrs.GetNamedItem(at_effect)}, defines};
+			for (XMBElement child : node.GetChildNodes())
+			{
+				XMBAttributeList childAttrs{child.GetAttributes()};
+				if (child.GetNodeName() == el_define)
+				{
+					shader.defines.Add(CStrIntern{childAttrs.GetNamedItem(at_name)}, CStrIntern{childAttrs.GetNamedItem(at_value)});
+				}
+			}
 			material.SetShader(GetMaterialPassFromStr(pass), std::move(shader));
 		}
 		else if (token == el_define)
@@ -166,8 +173,6 @@ CMaterial CMaterialManager::LoadMaterial(const VfsPath& pathname)
 		{
 			const bool sRGB{attrs.GetNamedItem(at_srgb) == "true"};
 			material.AddRequiredSampler({CStrIntern{attrs.GetNamedItem(at_name)}, sRGB});
-			if (!attrs.GetNamedItem(at_define).empty())
-				defines.Add(CStrIntern(attrs.GetNamedItem(at_define)), str_1);
 		}
 	}
 

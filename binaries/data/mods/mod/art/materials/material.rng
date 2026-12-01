@@ -39,6 +39,12 @@
             <value>refractions</value>
           </choice>
         </attribute>
+        <zeroOrMore>
+          <element name="define">
+            <attribute name="name"/>
+            <attribute name="value"/>
+          </element>
+        </zeroOrMore>
       </element>
     </oneOrMore>
     <zeroOrMore>
@@ -75,9 +81,6 @@
     <zeroOrMore>
       <element name="required_texture">
         <attribute name="name"/>
-        <optional>
-          <attribute name="define"/>
-        </optional>
         <optional>
           <attribute name="srgb"/>
         </optional>

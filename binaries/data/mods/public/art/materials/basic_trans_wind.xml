@@ -2,7 +2,6 @@
 <material>
   <alpha_blending/>
   <alternative material="basic_trans.xml" quality="1"/>
-  <define name="USE_TRANSPARENT" value="1"/>
   <define name="USE_WIND" value="1"/>
   <renderquery name="sim_time"/>
   <required_texture name="baseTex"/>
