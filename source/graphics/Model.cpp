@@ -501,7 +501,11 @@ void CModel::AddFlagsRec(int flags)
 	m_Flags |= flags;
 
 	if (flags & ModelFlag::IGNORE_LOS)
-		m_Material.AddShaderDefine(str_IGNORE_LOS, str_1);
+	{
+		// We need to add the define only to passes where LOS might appear.
+		for (const auto pass : {CMaterial::Pass::MAIN, CMaterial::Pass::REFLECTIONS, CMaterial::Pass::REFRACTIONS})
+			m_Material.AddShaderDefine(pass, str_IGNORE_LOS, str_1);
+	}
 
 	for (size_t i = 0; i < m_Props.size(); ++i)
 		if (m_Props[i].m_Model->ToCModel())
@@ -520,7 +524,10 @@ void CModel::RemoveShadowsCast()
 
 void CModel::RemoveShadowsReceive()
 {
-	m_Material.AddShaderDefine(str_DISABLE_RECEIVE_SHADOWS, str_1);
+	// We need to add the define only to passes where shadows might appear.
+	for (const auto pass : {CMaterial::Pass::MAIN, CMaterial::Pass::REFLECTIONS, CMaterial::Pass::REFRACTIONS})
+		m_Material.AddShaderDefine(pass, str_DISABLE_RECEIVE_SHADOWS, str_1);
+
 	for (size_t i = 0; i < m_Props.size(); ++i)
 	{
 		if (m_Props[i].m_Model->ToCModel())

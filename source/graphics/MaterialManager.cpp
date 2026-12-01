@@ -112,6 +112,8 @@ CMaterial CMaterialManager::LoadMaterial(const VfsPath& pathname)
 	CMaterial material;
 	material.AddStaticUniform("qualityLevel", CVector4D(qualityLevel, 0, 0, 0));
 
+	CShaderDefines defines;
+
 	XMBElement root = xeroFile.GetRoot();
 	for (XMBElement node : root.GetChildNodes())
 	{
@@ -142,12 +144,12 @@ CMaterial CMaterialManager::LoadMaterial(const VfsPath& pathname)
 		else if (token == el_shader)
 		{
 			const CStr pass{attrs.GetNamedItem(at_pass)};
-			const CStrIntern shaderEffect{attrs.GetNamedItem(at_effect)};
-			material.SetShaderEffect(GetMaterialPassFromStr(pass), shaderEffect);
+			CMaterial::Shader shader{CStrIntern{attrs.GetNamedItem(at_effect)}, defines};
+			material.SetShader(GetMaterialPassFromStr(pass), std::move(shader));
 		}
 		else if (token == el_define)
 		{
-			material.AddShaderDefine(CStrIntern(attrs.GetNamedItem(at_name)), CStrIntern(attrs.GetNamedItem(at_value)));
+			defines.Add(CStrIntern(attrs.GetNamedItem(at_name)), CStrIntern(attrs.GetNamedItem(at_value)));
 		}
 		else if (token == el_uniform)
 		{
@@ -165,7 +167,7 @@ CMaterial CMaterialManager::LoadMaterial(const VfsPath& pathname)
 			const bool sRGB{attrs.GetNamedItem(at_srgb) == "true"};
 			material.AddRequiredSampler({CStrIntern{attrs.GetNamedItem(at_name)}, sRGB});
 			if (!attrs.GetNamedItem(at_define).empty())
-				material.AddShaderDefine(CStrIntern(attrs.GetNamedItem(at_define)), str_1);
+				defines.Add(CStrIntern(attrs.GetNamedItem(at_define)), str_1);
 		}
 	}
 

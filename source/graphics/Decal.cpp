@@ -1,4 +1,4 @@
-/* Copyright (C) 2025 Wildfire Games.
+/* Copyright (C) 2026 Wildfire Games.
  * This file is part of 0 A.D.
  *
  * 0 A.D. is free software: you can redistribute it and/or modify
@@ -119,5 +119,7 @@ void CModelDecal::SetTransform(const CMatrix3D& transform)
 
 void CModelDecal::RemoveShadowsReceive()
 {
-	m_Decal.m_Material.AddShaderDefine(str_DISABLE_RECEIVE_SHADOWS, str_1);
+	// We need to add the define only to passes where shadows might appear.
+	for (const auto pass : {CMaterial::Pass::MAIN, CMaterial::Pass::REFLECTIONS, CMaterial::Pass::REFRACTIONS})
+		m_Decal.m_Material.AddShaderDefine(pass, str_DISABLE_RECEIVE_SHADOWS, str_1);
 }

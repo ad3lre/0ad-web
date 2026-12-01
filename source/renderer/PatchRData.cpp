@@ -908,7 +908,8 @@ void CPatchRData::RenderBases(
 		{
 			SSplat& splat = patch->m_Splats[j];
 			const CMaterial& material = splat.m_Texture->GetMaterial();
-			if (material.GetShaderEffect(materialPass).empty())
+			const auto& shader{material.GetShader(materialPass)};
+			if (shader.effect.empty())
 			{
 				LOGERROR("Terrain renderer failed to load shader effect.\n");
 				continue;
@@ -918,7 +919,7 @@ void CPatchRData::RenderBases(
 				PooledMapGet(
 					PooledMapGet(
 						PooledMapGet(
-							batches, std::make_pair(material.GetShaderEffect(materialPass), material.GetShaderDefines()),
+							batches, std::make_pair(shader.effect, shader.defines),
 							scopedLinearAllocator),
 						splat.m_Texture, scopedLinearAllocator
 					),
@@ -1137,9 +1138,10 @@ void CPatchRData::RenderBlends(
 		if (!bestTex->GetMaterial().GetSamplers().empty())
 		{
 			CShaderDefines defines = contextBlend;
-			defines.SetMany(bestTex->GetMaterial().GetShaderDefines());
+			const auto& shader{bestTex->GetMaterial().GetShader(materialPass)};
+			defines.SetMany(shader.defines);
 			// TODO: move enabling blend to XML.
-			const CStrIntern shaderEffect = bestTex->GetMaterial().GetShaderEffect(materialPass);
+			const CStrIntern shaderEffect{shader.effect};
 			if (shaderEffect != str_terrain_base && shaderEffect != str_terrain_base_reflections && shaderEffect != str_terrain_base_wireframe)
 			{
 				ONCE(LOGWARNING("Shader effect '{}' doesn't support semi-transparent terrain "

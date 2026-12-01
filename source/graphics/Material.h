@@ -71,13 +71,15 @@ public:
 
 	const CTexturePtr& GetDiffuseTexture() const { return m_DiffuseTexture; }
 
-	void SetShaderEffect(const Pass pass, CStrIntern effect);
-	CStrIntern GetShaderEffect(const Pass pass) const;
+	struct Shader
+	{
+		CStrIntern effect;
+		CShaderDefines defines;
+	};
+	void SetShader(const Pass pass, Shader shaderEffect);
+	const Shader& GetShader(const Pass pass) const;
 
-	// Must call RecomputeCombinedShaderDefines after this, before rendering with this material
-	void AddShaderDefine(CStrIntern key, CStrIntern value);
-
-	const CShaderDefines& GetShaderDefines() const { return m_ShaderDefines; }
+	void AddShaderDefine(const Pass pass, CStrIntern key, CStrIntern value);
 
 	void AddStaticUniform(const char* key, const CVector4D& value);
 	const CShaderUniforms& GetStaticUniforms() const { return m_StaticUniforms; }
@@ -100,8 +102,7 @@ private:
 	SamplersVector m_Samplers;
 	std::vector<RequiredSampler> m_RequiredSamplers;
 
-	std::array<CStrIntern, static_cast<size_t>(Pass::COUNT)> m_ShaderEffects;
-	CShaderDefines m_ShaderDefines;
+	std::array<Shader, static_cast<size_t>(Pass::COUNT)> m_Shaders;
 	CShaderUniforms m_StaticUniforms;
 	CShaderRenderQueries m_RenderQueries;
 

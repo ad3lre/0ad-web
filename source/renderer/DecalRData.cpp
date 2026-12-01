@@ -154,9 +154,9 @@ void CDecalRData::RenderDecals(
 
 	for (CDecalRData* decal : decals)
 	{
-		CMaterial& material = decal->m_Decal->m_Decal.m_Material;
-
-		if (material.GetShaderEffect(materialPass).empty())
+		const CMaterial& material{decal->m_Decal->m_Decal.m_Material};
+		const auto& shader{material.GetShader(materialPass)};
+		if (shader.effect.empty())
 		{
 			LOGERROR("Terrain renderer failed to load shader effect.\n");
 			continue;
@@ -167,8 +167,8 @@ void CDecalRData::RenderDecals(
 
 		SDecalBatch batch;
 		batch.decal = decal;
-		batch.shaderEffect = material.GetShaderEffect(materialPass);
-		batch.shaderDefines = material.GetShaderDefines();
+		batch.shaderEffect = shader.effect;
+		batch.shaderDefines = shader.defines;
 		batch.vertices = decal->m_VBDecals.Get();
 		batch.indices = decal->m_VBDecalsIndices.Get();
 

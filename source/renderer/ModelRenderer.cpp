@@ -368,9 +368,8 @@ void ModelRenderer::Render(
 		for (CModel* model : submissions)
 		{
 			const CMaterial& material{model->GetMaterial()};
-			const CShaderDefines& defines{material.GetShaderDefines()};
-			const CStrIntern shaderEffect{material.GetShaderEffect(materialPass)};
-			SMRMaterialBucketKey key(shaderEffect, defines);
+			const auto& shader{material.GetShader(materialPass)};
+			const SMRMaterialBucketKey key{shader.effect, shader.defines};
 
 			MaterialBuckets_t::iterator it = materialBuckets.find(key);
 			if (it == materialBuckets.end())

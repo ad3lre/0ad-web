@@ -21,6 +21,8 @@
 
 #include "ps/CStrInternStatic.h"
 
+#include <utility>
+
 class CVector4D;
 
 CMaterial::CMaterial() :
@@ -28,21 +30,22 @@ CMaterial::CMaterial() :
 {
 }
 
-CStrIntern CMaterial::GetShaderEffect(const Pass pass) const
+const CMaterial::Shader& CMaterial::GetShader(const Pass pass) const
 {
 	ENSURE(pass < Pass::COUNT);
-	return m_ShaderEffects[static_cast<uint8_t>(pass)];
+	return m_Shaders[static_cast<uint8_t>(pass)];
 }
 
-void CMaterial::SetShaderEffect(const Pass pass, CStrIntern effect)
+void CMaterial::SetShader(const Pass pass, Shader shaderEffect)
 {
 	ENSURE(pass < Pass::COUNT);
-	m_ShaderEffects[static_cast<uint8_t>(pass)] = effect;
+	m_Shaders[static_cast<uint8_t>(pass)] = std::move(shaderEffect);
 }
 
-void CMaterial::AddShaderDefine(CStrIntern key, CStrIntern value)
+void CMaterial::AddShaderDefine(const Pass pass, CStrIntern key, CStrIntern value)
 {
-	m_ShaderDefines.Add(key, value);
+	ENSURE(pass < Pass::COUNT);
+	m_Shaders[static_cast<uint8_t>(pass)].defines.Add(key, value);
 }
 
 void CMaterial::AddStaticUniform(const char* key, const CVector4D& value)

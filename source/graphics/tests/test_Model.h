@@ -54,10 +54,13 @@
 #include "simulation2/Simulation2.h"
 #include "simulation2/system/Entity.h"
 
+#include <algorithm>
+#include <array>
 #include <cstdint>
 #include <map>
 #include <memory>
 #include <optional>
+#include <ranges>
 #include <string_view>
 #include <utility>
 #include <vector>
@@ -113,6 +116,9 @@ constexpr std::string_view TEST_ACTOR_WITH_SHADOWS_XML{R"(<?xml version="1.0" en
 		<variant><mesh>test.dae</mesh></variant>
 	</group>
 </actor>)"};
+
+constexpr std::array<CMaterial::Pass, 3> VISIBLE_MATERIAL_PASSES{{
+	CMaterial::Pass::MAIN, CMaterial::Pass::REFLECTIONS, CMaterial::Pass::REFRACTIONS}};
 }
 
 class TestModel : public CxxTest::TestSuite
@@ -187,12 +193,22 @@ public:
 
 	bool HasMaterialDefine(CModel* model, CStrIntern define)
 	{
-		return HasShaderDefine(model->GetMaterial().GetShaderDefines(), define);
+		return std::ranges::all_of(
+			VISIBLE_MATERIAL_PASSES,
+			[&](const CMaterial::Pass pass)
+			{
+				return HasShaderDefine(model->GetMaterial().GetShader(pass).defines, define);
+			});
 	}
 
 	bool HasMaterialDefine(CModelDecal* model, CStrIntern define)
 	{
-		return HasShaderDefine(model->m_Decal.m_Material.GetShaderDefines(), define);
+		return std::ranges::all_of(
+			VISIBLE_MATERIAL_PASSES,
+			[&](const CMaterial::Pass pass)
+			{
+				return HasShaderDefine(model->m_Decal.m_Material.GetShader(pass).defines, define);
+			});
 	}
 
 	void test_model_with_flags()
