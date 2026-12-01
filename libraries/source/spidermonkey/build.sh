@@ -15,7 +15,8 @@ LIB_NAME="mozjs-140"
 build_archive()
 {
 	if [ ! -e "firefox-${PV}esr.source.tar.xz" ]; then
-		curl -fLo "firefox-${PV}esr.source.tar.xz" \
+		# shellcheck disable=SC2086
+		curl --fail --location ${CURL_RETRY_OPTS:---retry 3 --retry-delay 10} --output "firefox-${PV}esr.source.tar.xz" \
 			"https://archive.mozilla.org/pub/firefox/releases/${PV}esr/source/firefox-${PV}esr.source.tar.xz"
 	fi
 
@@ -28,7 +29,8 @@ build_archive()
 
 fetch()
 {
-	curl -fLo "${FOLDER}.tar.xz" \
+	# shellcheck disable=SC2086
+	curl --fail --location ${CURL_RETRY_OPTS:---retry 3 --retry-delay 10} --output "${FOLDER}.tar.xz" \
 		"https://releases.wildfiregames.com/libs/${FOLDER}.tar.xz"
 }
 

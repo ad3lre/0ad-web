@@ -10,7 +10,8 @@ LIB_VERSION=${PV}+wfg1
 
 fetch()
 {
-	curl -fLo "cxxtest-${PV}.tar.gz" \
+	# shellcheck disable=SC2086
+	curl --fail --location ${CURL_RETRY_OPTS:---retry 3 --retry-delay 10} --output "cxxtest-${PV}.tar.gz" \
 		"https://github.com/CxxTest/cxxtest/releases/download/${PV}/cxxtest-${PV}.tar.gz"
 }
 

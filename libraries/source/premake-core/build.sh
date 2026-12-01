@@ -13,7 +13,8 @@ LIB_VERSION=${PV}+wfg0
 
 fetch()
 {
-	curl -fLo "premake-core-${PV}.tar.gz" \
+	# shellcheck disable=SC2086
+	curl --fail --location ${CURL_RETRY_OPTS:---retry 3 --retry-delay 10} --output "premake-core-${PV}.tar.gz" \
 		"https://github.com/premake/premake-core/archive/refs/tags/v${PV}.tar.gz"
 }
 

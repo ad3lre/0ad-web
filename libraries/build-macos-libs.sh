@@ -137,13 +137,28 @@ die()
 	exit 1
 }
 
+CURL_RETRY_OPTS="--retry 3 --retry-delay 10"
+# --retry-all-errors needs curl 7.71.0, the curl of macOS before 12 only retries timeouts and 5xx.
+if curl --retry-all-errors --version >/dev/null 2>&1; then
+	CURL_RETRY_OPTS="$CURL_RETRY_OPTS --retry-all-errors"
+fi
+# --remove-on-error (curl 7.83.0) drops a broken download, so the next run fetches it again.
+if curl --remove-on-error --version >/dev/null 2>&1; then
+	CURL_RETRY_OPTS="$CURL_RETRY_OPTS --remove-on-error"
+fi
+# The build.sh of the source libraries use it.
+export CURL_RETRY_OPTS
+
 # $1 base url for download
 # $2 target file name
 download_lib()
 {
 	if [ ! -e "$2" ]; then
 		echo "Downloading $2"
-		curl -fLo "$2" "$1$2" || die "Download of $1$2 failed"
+		# Upstream mirrors are flaky, retry so a transient error does not fail the whole build.
+		# CURL_RETRY_OPTS is intentionally unquoted to split into words.
+		# shellcheck disable=SC2086
+		curl --fail --location $CURL_RETRY_OPTS --output "$2" "$1$2" || die "Download of $1$2 failed"
 	fi
 }
 

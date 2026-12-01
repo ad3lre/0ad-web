@@ -10,7 +10,8 @@ LIB_VERSION=${PV}
 
 fetch()
 {
-	curl -fLo "vulkan-sdk-${PV}.tar.gz" \
+	# shellcheck disable=SC2086
+	curl --fail --location ${CURL_RETRY_OPTS:---retry 3 --retry-delay 10} --output "vulkan-sdk-${PV}.tar.gz" \
 		"https://github.com/KhronosGroup/SPIRV-Reflect/archive/refs/tags/vulkan-sdk-${PV}.tar.gz"
 }
 

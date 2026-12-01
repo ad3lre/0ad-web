@@ -10,7 +10,8 @@ LIB_VERSION=${PV}+wfg0
 
 fetch()
 {
-	curl -fLo "cpp-httplib-${PV}.tar.gz" \
+	# shellcheck disable=SC2086
+	curl --fail --location ${CURL_RETRY_OPTS:---retry 3 --retry-delay 10} --output "cpp-httplib-${PV}.tar.gz" \
 		"https://github.com/yhirose/cpp-httplib/archive/refs/tags/v${PV}.tar.gz"
 }
 

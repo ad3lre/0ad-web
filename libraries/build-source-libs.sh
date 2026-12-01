@@ -87,7 +87,17 @@ case "$(uname -s)" in
 		;;
 esac
 
-export MAKE JOBS
+# Retry downloads. --retry-all-errors needs curl 7.71.0, the curl of macOS before 12 only retries timeouts and 5xx.
+CURL_RETRY_OPTS="--retry 3 --retry-delay 10"
+if curl --retry-all-errors --version >/dev/null 2>&1; then
+	CURL_RETRY_OPTS="$CURL_RETRY_OPTS --retry-all-errors"
+fi
+# --remove-on-error (curl 7.83.0) drops a broken download, so the next run fetches it again.
+if curl --remove-on-error --version >/dev/null 2>&1; then
+	CURL_RETRY_OPTS="$CURL_RETRY_OPTS --remove-on-error"
+fi
+
+export MAKE JOBS CURL_RETRY_OPTS
 
 # Build/update bundled external libraries
 echo "Building third-party dependencies..."
