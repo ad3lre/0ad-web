@@ -337,6 +337,15 @@ std::unique_ptr<IDevice> CDevice::Create(SDL_Window* window)
 	glPixelStorei(GL_PACK_ALIGNMENT, 1);
 	glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
+#if !CONFIG2_GLES
+	// If a driver supports rendering to a floating point framebuffer then we
+	// need to remove clamping to have a full available range.
+	if (GLAD_GL_ARB_color_buffer_float)
+	{
+		glClampColorARB(GL_CLAMP_FRAGMENT_COLOR_ARB, GL_FALSE);
+	}
+#endif
+
 	// Some drivers might invalidate an incorrect surface which leads to artifacts.
 	if (g_ConfigDB.Get("renderer.backend.gl.enableframebufferinvalidating", false))
 	{
@@ -798,9 +807,12 @@ bool CDevice::IsFramebufferFormatSupported(const Format format) const
 	case Format::R8_UNORM:
 		supported = m_R8Supported;
 		break;
+	case Format::B10G11R11_UFLOAT:
+		supported = GLAD_GL_EXT_packed_float && GLAD_GL_ARB_color_buffer_float;
+		break;
 	case Format::R16G16B16A16_SFLOAT:
 	case Format::R32G32B32A32_SFLOAT:
-		supported = GLAD_GL_ARB_texture_float;
+		supported = GLAD_GL_ARB_texture_float && GLAD_GL_ARB_color_buffer_float;
 		break;
 #endif
 	case Format::R8G8B8A8_UNORM:

@@ -245,6 +245,11 @@ std::unique_ptr<CTexture> CTexture::Create(
 			pixelFormat = GL_DEPTH_STENCIL_EXT;
 			pixelType = GL_UNSIGNED_INT_24_8_EXT;
 			break;
+		case Format::B10G11R11_UFLOAT:
+			internalFormat = GL_R11F_G11F_B10F_EXT;
+			pixelFormat = GL_RGB;
+			pixelType = GL_UNSIGNED_INT_10F_11F_11F_REV_EXT;
+			break;
 		case Format::R16G16B16A16_SFLOAT:
 			internalFormat = GL_RGBA16F_ARB;
 			pixelFormat = GL_RGBA;
