@@ -357,6 +357,8 @@ void CGameView::LoadCameraConfig()
 void CGameView::ResetCameraTarget(const CVector3D& target)
 {
 	m->CameraController->ResetCameraTarget(target);
+
+	UpdateCullCamera();
 }
 
 void CGameView::FollowEntity(entity_id_t entity, bool firstPerson)
