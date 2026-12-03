@@ -170,6 +170,17 @@ public:
 	 */
 	void OnQualityChanged();
 
+	/**
+	 * Allows to skip immediate texture uploads.
+	 */
+	void SetUploadingDeferred(const bool deferred);
+
+	/**
+	 * Returns true if there are texture that should be uploaded
+	 * (with state UPLOADING_REQUIRED).
+	 */
+	bool HasDeferredUploads() const;
+
 private:
 	CTextureManagerImpl* m;
 };
@@ -180,6 +191,7 @@ private:
  */
 class CTextureProperties
 {
+	friend class CTexture;
 	friend class CTextureManagerImpl;
 	friend struct TextureCacheCmp;
 	friend struct TPequal_to;
@@ -326,7 +338,7 @@ public:
 	/**
 	 * Returns whether the texture data is currently loaded.
 	 */
-	bool IsLoaded() const { return m_State == LOADED; }
+	bool IsLoaded() const { return m_State == LOADED || m_State == UPLOADING_REQUIRED; }
 
 	/**
 	 * Returns whether the texture data is currently uploaded.
@@ -358,6 +370,9 @@ private:
 		std::unique_ptr<Renderer::Backend::ITexture> backendTexture,
 		Renderer::Backend::ITexture* fallbackBackendTexture);
 
+	void CreateAndUploadBackendTexture(
+		Renderer::Backend::IDeviceCommandContext* deviceCommandContext);
+
 	const CTextureProperties m_Properties;
 
 	std::unique_ptr<Renderer::Backend::ITexture> m_BackendTexture;
@@ -366,7 +381,7 @@ private:
 	std::uint32_t m_BaseColor;
 	std::unique_ptr<Tex> m_TextureData;
 	size_t m_UploadedSize = 0;
-	uint32_t m_BaseLevelOffset = 0;
+	Renderer::Backend::Format m_Format{Renderer::Backend::Format::UNDEFINED};
 
 	enum
 	{
@@ -377,6 +392,7 @@ private:
 		HIGH_NEEDS_CONVERTING, // high-priority; currently waiting to be sent to the texture converter
 		HIGH_IS_CONVERTING, // high-priority; currently being processed by the texture converter
 		LOADED, // loading texture data has completed (successfully or not)
+		UPLOADING_REQUIRED, // a texture is already loaded and the game needs to upload it when possible
 		UPLOADED // uploading to backend has completed (successfully or not)
 	} m_State;
 

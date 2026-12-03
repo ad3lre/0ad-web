@@ -83,15 +83,7 @@ CGame::CGame(bool replayLog, const SimulationDebugOptions debugOptions):
 		CSimulation2::DEFAULT_SCRIPTS, debugOptions}},
 	// TODO: we need to remove that global dependency. Maybe the game view
 	// should be created outside only if needed.
-	m_GameView(CRenderer::IsInitialised() ? new CGameView(g_VideoMode.GetBackendDevice(), this) : nullptr),
-	m_GameStarted(false),
-	m_CheatsEnabled(false),
-	m_Paused(false),
-	m_SimRate(1.0f),
-	m_PlayerID(-1),
-	m_ViewedPlayerID(-1),
-	m_IsVisualReplay(false),
-	m_ReplayStream(NULL)
+	m_GameView(CRenderer::IsInitialised() ? new CGameView(g_VideoMode.GetBackendDevice(), this) : nullptr)
 {
 	// TODO: should use CDummyReplayLogger unless activated by cmd-line arg, perhaps?
 	if (replayLog)
@@ -318,6 +310,18 @@ void CGame::RegisterInit(const JS::HandleValue attribs, const std::string& saved
 		}, this), L"InitGame", 4000);
 	}
 
+	PS::Loader::Register(std::bind_front([](CGame* game) -> PS::Loader::Task
+		{
+			game->PrepareRealStart();
+			co_return 0;
+		}, this), L"PrepareRealStart", 100);
+
+	if (m_GameView && !g_AtlasGameLoop->running)
+		PS::Loader::Register([]()
+		{
+			return g_Renderer.ProgressiveLoad();
+		}, L"RendererProgressiveLoad", 2000);
+
 	PS::Loader::EndRegistering();
 }
 
@@ -335,12 +339,7 @@ int CGame::LoadInitialState(const std::string& savedState)
 	return 0;
 }
 
-/**
- * Game initialization has been completed. Set game started flag and start the session.
- *
- * @return PSRETURN 0
- **/
-PSRETURN CGame::ReallyStartGame()
+void CGame::PrepareRealStart()
 {
 	// We need to do an initial Interpolate call to set up all the models etc,
 	// because Update might never interpolate (e.g. if the game starts paused)
@@ -352,7 +351,10 @@ PSRETURN CGame::ReallyStartGame()
 	// This also clears JIT code, which seems like a good idea as the game init
 	// might have different patterns to the game itself.
 	m_Simulation2->GetScriptInterface().GetContext().ShrinkingGC();
+}
 
+PSRETURN CGame::ReallyStartGame()
+{
 	m_GameStarted = true;
 
 	// Preload resources to avoid blinking on a first game frame.

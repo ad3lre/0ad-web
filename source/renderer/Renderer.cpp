@@ -54,6 +54,7 @@
 #include "ps/Globals.h"
 #include "ps/memory/LinearAllocator.h"
 #include "ps/Hotkey.h"
+#include "ps/Loader.h"
 #include "ps/Profile.h"
 #include "ps/ProfileViewer.h"
 #include "ps/Profiler2.h"
@@ -76,6 +77,7 @@
 #include "tools/atlas/GameInterface/View.h"
 
 #include <SDL_events.h>
+#include <coroutine>
 #include <cstdlib>
 #include <string>
 #include <unordered_map>
@@ -362,6 +364,10 @@ public:
 	// a lot of unnecessary work.
 	PS::Memory::LinearAllocator linearAllocator{1 * MiB, 16 * MiB};
 
+	// If true it means we don't need to load resources as soon as possible. So
+	// we can split them between multiple frames.
+	bool preloadResources{false};
+
 	struct VertexAttributesHash
 	{
 		size_t operator()(const std::vector<Renderer::Backend::SVertexAttributeFormat>& attributes) const;
@@ -562,6 +568,8 @@ void CRenderer::RenderFrameImpl(
 {
 	PROFILE3("render");
 
+	const bool renderScene{g_Game && (m->preloadResources || g_Game->IsGameStarted())};
+
 	g_Profiler2.RecordGPUFrameStart(m->deviceCommandContext.get());
 
 	g_TexMan.UploadResourcesIfNeeded(m->deviceCommandContext.get());
@@ -569,7 +577,7 @@ void CRenderer::RenderFrameImpl(
 	m->textureManager.MakeUploadProgress(m->deviceCommandContext.get());
 
 	// prepare before starting the renderer frame
-	if (g_Game && g_Game->IsGameStarted())
+	if (renderScene)
 	{
 		const CGameView& gameView{*g_Game->GetView()};
 		m->sceneRenderer.SetSceneCamera(gameView.GetCamera(), gameView.GetCullCamera());
@@ -583,7 +591,7 @@ void CRenderer::RenderFrameImpl(
 	// start new frame
 	BeginFrame();
 
-	if (g_Game && g_Game->IsGameStarted())
+	if (renderScene)
 	{
 		CGameView& gameView{*g_Game->GetView()};
 		gameView.EnumerateSceneObjects();
@@ -608,6 +616,14 @@ void CRenderer::RenderFrameImpl(
 	}
 
 	EndFrame();
+
+	// We need to check scheduled uploads after the frame because it might
+	// have models without uploaded textures.
+	if (m->preloadResources && !m->textureManager.HasDeferredUploads())
+	{
+		m->textureManager.SetUploadingDeferred(false);
+		m->preloadResources = false;
+	}
 
 	const Stats& stats = GetStats();
 	PROFILE2_ATTR("draw calls: %zu", stats.m_DrawCalls);
@@ -1087,4 +1103,15 @@ PS::Memory::LinearAllocator& CRenderer::GetLinearAllocator()
 const Renderer::Backend::IDevice::Capabilities& CRenderer::GetCapabilities() const
 {
 	return m->device->GetCapabilities();
+}
+
+PS::Loader::Task CRenderer::ProgressiveLoad()
+{
+	m->textureManager.SetUploadingDeferred(true);
+	m->preloadResources = true;
+	// We don't know exact number of textures yet because it depends on a view.
+	co_yield 50;
+	while (m->preloadResources)
+		co_await std::suspend_always{};
+	co_return 0;
 }

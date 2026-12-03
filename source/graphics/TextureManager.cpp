@@ -45,8 +45,10 @@
 #include <bit>
 #include <boost/iterator/iterator_facade.hpp>
 #include <chrono>
+#include <deque>
 #include <filesystem>
 #include <iterator>
+#include <ranges>
 #include <set>
 #include <sstream>
 #include <string>
@@ -544,58 +546,7 @@ public:
 			return;
 		}
 
-		const uint32_t width = texture->m_TextureData->m_Width;
-		const uint32_t height = texture->m_TextureData->m_Height ;
-		const uint32_t MIPLevelCount = texture->m_TextureData->GetMIPLevels().size();
-		texture->m_BaseLevelOffset = 0;
-
-		Renderer::Backend::Sampler::Desc defaultSamplerDesc =
-			Renderer::Backend::Sampler::MakeDefaultSampler(
-				Renderer::Backend::Sampler::Filter::LINEAR,
-				Renderer::Backend::Sampler::AddressMode::REPEAT);
-
-		defaultSamplerDesc.addressModeU = texture->m_Properties.m_AddressModeU;
-		defaultSamplerDesc.addressModeV = texture->m_Properties.m_AddressModeV;
-		if (texture->m_Properties.m_AnisotropicFilterEnabled && m_Device->GetCapabilities().anisotropicFiltering)
-		{
-			const int maxAnisotropy{g_ConfigDB.Get("textures.maxanisotropy", 1)};
-			const int allowedValues[] = {2, 4, 8, 16};
-			if (std::find(std::begin(allowedValues), std::end(allowedValues), maxAnisotropy) !=
-				std::end(allowedValues))
-			{
-				defaultSamplerDesc.anisotropyEnabled = true;
-				defaultSamplerDesc.maxAnisotropy = maxAnisotropy;
-			}
-		}
-
-		if (!texture->m_Properties.m_IgnoreQuality)
-		{
-			const int quality{g_ConfigDB.Get("textures.quality", 2)};
-			if (quality == 1)
-			{
-				if (MIPLevelCount > 1 && std::min(width, height) > 8)
-					texture->m_BaseLevelOffset += 1;
-			}
-			else if (quality == 0)
-			{
-				if (MIPLevelCount > 2 && std::min(width, height) > 16)
-					texture->m_BaseLevelOffset += 2;
-				while (std::min(width >> texture->m_BaseLevelOffset, height >> texture->m_BaseLevelOffset) > 256 &&
-					MIPLevelCount > texture->m_BaseLevelOffset + 1)
-				{
-					texture->m_BaseLevelOffset += 1;
-				}
-				defaultSamplerDesc.mipFilter = Renderer::Backend::Sampler::Filter::NEAREST;
-				defaultSamplerDesc.anisotropyEnabled = false;
-			}
-		}
-
-		texture->m_BackendTexture = m_Device->CreateTexture2D(
-			texture->m_Properties.m_Path.string8().c_str(),
-			Renderer::Backend::ITexture::Usage::TRANSFER_DST |
-				Renderer::Backend::ITexture::Usage::SAMPLED,
-			format, (width >> texture->m_BaseLevelOffset), (height >> texture->m_BaseLevelOffset),
-			defaultSamplerDesc, MIPLevelCount - texture->m_BaseLevelOffset);
+		texture->m_Format = format;
 	}
 
 	/**
@@ -790,7 +741,23 @@ public:
 			m_PredefinedTexturesUploaded = true;
 			return true;
 		}
-		return false;
+
+		constexpr std::uint32_t totalBudget{16 * MiB};
+		std::uint32_t spentBudget{0};
+
+		auto firstUnprocessedTexture{m_DeferredUploads.begin()};
+		for (; firstUnprocessedTexture != m_DeferredUploads.end() && spentBudget < totalBudget; ++firstUnprocessedTexture)
+		{
+			const CTexturePtr& texture{*firstUnprocessedTexture};
+			if (texture->m_State != CTexture::UPLOADING_REQUIRED)
+				continue;
+			texture->CreateAndUploadBackendTexture(deviceCommandContext);
+			// We need to process at least one texture to guarantee progress.
+			spentBudget += texture->m_UploadedSize;
+		}
+		m_DeferredUploads.erase(m_DeferredUploads.begin(), firstUnprocessedTexture);
+
+		return spentBudget > 0;
 	}
 
 	/**
@@ -893,6 +860,21 @@ public:
 		ReloadAllTextures();
 	}
 
+	void SetUploadingDeferred(const bool deferred)
+	{
+		m_UploadingDeferred = deferred;
+	}
+
+	bool IsUploadingDeferred() const
+	{
+		return m_UploadingDeferred;
+	}
+
+	bool HasDeferredUploads() const
+	{
+		return !m_DeferredUploads.empty();
+	}
+
 private:
 	PIVFS m_VFS;
 	CCacheLoader m_CacheLoader;
@@ -925,6 +907,10 @@ private:
 	SettingsFilesMap m_SettingsFiles;
 
 	bool m_HasS3TC = false;
+
+	bool m_UploadingDeferred{false};
+
+	std::deque<CTexturePtr> m_DeferredUploads;
 };
 
 CTexture::CTexture(
@@ -950,7 +936,87 @@ void CTexture::UploadBackendTextureIfNeeded(
 
 	if (!IsLoaded())
 		return;
-	else if (!m_TextureData || !m_BackendTexture)
+	else if (!m_TextureData)
+	{
+		ResetBackendTexture(nullptr, m_TextureManager->GetErrorTexture()->GetBackendTexture());
+		m_State = UPLOADED;
+		return;
+	}
+
+	if (m_TextureManager->IsUploadingDeferred())
+	{
+		if (m_State != UPLOADING_REQUIRED)
+		{
+			m_TextureManager->m_DeferredUploads.emplace_back(m_Self.lock());
+			m_State = UPLOADING_REQUIRED;
+		}
+		return;
+	}
+
+	CreateAndUploadBackendTexture(deviceCommandContext);
+}
+
+void CTexture::CreateAndUploadBackendTexture(
+	Renderer::Backend::IDeviceCommandContext* deviceCommandContext)
+{
+	ENSURE(IsLoaded() && m_State != UPLOADED);
+
+	Renderer::Backend::IDevice& device{*deviceCommandContext->GetDevice()};
+
+	const uint32_t width = m_TextureData->m_Width;
+	const uint32_t height = m_TextureData->m_Height ;
+	const uint32_t MIPLevelCount = m_TextureData->GetMIPLevels().size();
+	uint32_t baseLevelOffset{0};
+
+	Renderer::Backend::Sampler::Desc defaultSamplerDesc =
+		Renderer::Backend::Sampler::MakeDefaultSampler(
+			Renderer::Backend::Sampler::Filter::LINEAR,
+			Renderer::Backend::Sampler::AddressMode::REPEAT);
+
+	defaultSamplerDesc.addressModeU = m_Properties.m_AddressModeU;
+	defaultSamplerDesc.addressModeV = m_Properties.m_AddressModeV;
+	if (m_Properties.m_AnisotropicFilterEnabled && device.GetCapabilities().anisotropicFiltering)
+	{
+		const int maxAnisotropy{g_ConfigDB.Get("textures.maxanisotropy", 1)};
+		const int allowedValues[] = {2, 4, 8, 16};
+		if (std::find(std::begin(allowedValues), std::end(allowedValues), maxAnisotropy) !=
+			std::end(allowedValues))
+		{
+			defaultSamplerDesc.anisotropyEnabled = true;
+			defaultSamplerDesc.maxAnisotropy = maxAnisotropy;
+		}
+	}
+
+	if (!m_Properties.m_IgnoreQuality)
+	{
+		const int quality{g_ConfigDB.Get("textures.quality", 2)};
+		if (quality == 1)
+		{
+			if (MIPLevelCount > 1 && std::min(width, height) > 8)
+				baseLevelOffset += 1;
+		}
+		else if (quality == 0)
+		{
+			if (MIPLevelCount > 2 && std::min(width, height) > 16)
+				baseLevelOffset += 2;
+			while (std::min(width >> baseLevelOffset, height >> baseLevelOffset) > 256 &&
+				MIPLevelCount > baseLevelOffset + 1)
+			{
+				baseLevelOffset += 1;
+			}
+			defaultSamplerDesc.mipFilter = Renderer::Backend::Sampler::Filter::NEAREST;
+			defaultSamplerDesc.anisotropyEnabled = false;
+		}
+	}
+
+	m_BackendTexture = device.CreateTexture2D(
+		m_Properties.m_Path.string8().c_str(),
+		Renderer::Backend::ITexture::Usage::TRANSFER_DST |
+			Renderer::Backend::ITexture::Usage::SAMPLED,
+		m_Format, (width >> baseLevelOffset), (height >> baseLevelOffset),
+		defaultSamplerDesc, MIPLevelCount - baseLevelOffset);
+
+	if (!m_BackendTexture)
 	{
 		ResetBackendTexture(nullptr, m_TextureManager->GetErrorTexture()->GetBackendTexture());
 		m_State = UPLOADED;
@@ -958,7 +1024,7 @@ void CTexture::UploadBackendTextureIfNeeded(
 	}
 
 	m_UploadedSize = 0;
-	for (uint32_t textureDataLevel = m_BaseLevelOffset, level = 0; textureDataLevel < m_TextureData->GetMIPLevels().size(); ++textureDataLevel)
+	for (uint32_t textureDataLevel = baseLevelOffset, level = 0; textureDataLevel < m_TextureData->GetMIPLevels().size(); ++textureDataLevel)
 	{
 		const Tex::MIPLevel& levelData = m_TextureData->GetMIPLevels()[textureDataLevel];
 		deviceCommandContext->UploadTexture(m_BackendTexture.get(), m_BackendTexture->GetFormat(),
@@ -1130,4 +1196,14 @@ size_t CTextureManager::GetBytesUploaded() const
 void CTextureManager::OnQualityChanged()
 {
 	m->OnQualityChanged();
+}
+
+void CTextureManager::SetUploadingDeferred(const bool deferred)
+{
+	m->SetUploadingDeferred(deferred);
+}
+
+bool CTextureManager::HasDeferredUploads() const
+{
+	return m->HasDeferredUploads();
 }

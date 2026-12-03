@@ -35,6 +35,7 @@ class CShaderManager;
 class CTextureManager;
 class CTimeManager;
 class CVertexBufferManager;
+namespace PS::Loader { class Task; }
 namespace PS::Memory { class LinearAllocator; }
 namespace Renderer::Backend { class IDevice; }
 namespace Renderer::Backend { class IDeviceCommandContext; }
@@ -155,6 +156,8 @@ public:
 	PS::Memory::LinearAllocator& GetLinearAllocator();
 
 	const Renderer::Backend::IDevice::Capabilities& GetCapabilities() const;
+
+	PS::Loader::Task ProgressiveLoad();
 
 protected:
 	friend class CDecalRData;

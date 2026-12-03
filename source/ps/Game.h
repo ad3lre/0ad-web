@@ -67,23 +67,23 @@ class CGame
 	/**
 	 * the game has been initialized and ready for use if true.
 	 **/
-	bool m_GameStarted;
+	bool m_GameStarted{false};
 
 	/**
 	 * Timescale multiplier for simulation rate.
 	 **/
-	float m_SimRate;
+	float m_SimRate{1.0f};
 
 	/**
 	 * Index assigned to the current player.
 	 * 1-8 to control players, 0 for gaia, -1 for observer.
 	 */
-	player_id_t m_PlayerID;
+	player_id_t m_PlayerID{-1};
 
 	/**
 	 * Differs from m_PlayerID if a defeated player or observer views another player.
 	 */
-	player_id_t m_ViewedPlayerID;
+	player_id_t m_ViewedPlayerID{-1};
 
 	CTurnManager* m_TurnManager;
 
@@ -94,9 +94,20 @@ public:
 	/**
 	 * the game is paused and no updates will be performed if true.
 	 **/
-	bool m_Paused;
+	bool m_Paused{false};
 
 	void StartGame(JS::MutableHandleValue attribs, const std::string& savedState);
+
+	/**
+	 * Prepares the game to be able to get a list of required resources.
+	 */
+	void PrepareRealStart();
+
+	/**
+	 * Game initialization has been completed. Set game started flag and start the session.
+	 *
+	 * @return PSRETURN 0
+	 */
 	PSRETURN ReallyStartGame();
 
 	bool StartVisualReplay(const OsPath& replayPath);
@@ -226,12 +237,12 @@ private:
 
 	int LoadInitialState(const std::string& savedState);
 
-	bool m_CheatsEnabled;
+	bool m_CheatsEnabled{false};
 
 	int LoadVisualReplayData();
 	OsPath m_ReplayPath;
-	bool m_IsVisualReplay;
-	std::istream* m_ReplayStream;
+	bool m_IsVisualReplay{false};
+	std::istream* m_ReplayStream{nullptr};
 	std::uint32_t m_FinalReplayTurn;
 };
 
